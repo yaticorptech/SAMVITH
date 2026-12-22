@@ -1,240 +1,173 @@
 // src/pages/WhatWeDo.jsx
-import React from "react";
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useLayoutEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { photos } from "../components/gallery";
+import { rupees } from "../components/gifts";
+import { replay, revealWords } from "../components/revealWords";
+import { scholarships } from "../components/scholarships";
+import "./WhatWeDo.css";
 
-const scholarships = [
-  {
-    title: "Dr. A.P.J. Abdul Kalam Genius Scholarship",
-    target: "Up to PUC Students",
-    amount: "₹50,000",
-    bg: "bg-blue-50",
-    icon: "🎓",
-  },
-  {
-    title: "Vikram Sarabhai Excellence Scholarship",
-    target: "PUC and Degree Students",
-    amount: "₹75,000",
-    bg: "bg-yellow-50",
-    icon: "⭐",
-  },
-  {
-    title: "C.V. Raman Visionary Scholarship",
-    target: "PG, Engineering, MBBS, and Other Students",
-    amount: "₹75,000",
-    bg: "bg-orange-50",
-    icon: "📘",
-  },
-  {
-    title: "Chanakya The Brilliance Scholarship",
-    target: "Competitive Exam Attendees",
-    amount: "₹1,00,000",
-    bg: "bg-purple-50",
-    icon: "🏆",
-  },
+gsap.registerPlugin(ScrollTrigger);
+
+const photo = name => photos.find(item => item.name === name);
+const hero = photo("school-hall");
+const learning = photo("family-laptop");
+
+const roles = [
+  { role: "Farmers", count: 5, text: "to embrace modern techniques and digital tools" },
+  { role: "Students", count: 15, text: "to improve career readiness and digital literacy" },
+  { role: "Job Seekers", count: 10, text: "to enhance employability through job-focused training" },
+  { role: "Police Personnel", count: 5, text: "to strengthen communication and tech skills" },
+  { role: "Journalists / News Reporters", count: 5, text: "to support ethical and impactful reporting" },
+];
+const everyone = roles.reduce((sum, { count }) => sum + count, 0);
+
+const parts = [
+  { id: "wedo-awards", label: "Scholarships" },
+  { id: "wedo-people", label: "Who can register" },
+  { id: "wedo-mission", label: "Free education" },
 ];
 
-const WhoCanRegister = [
-  { role: "Farmers", count: 5, desc: "to embrace modern techniques and digital tools", icon: "🌾", bg: "bg-green-50" },
-  { role: "Students", count: 15, desc: "to improve career readiness and digital literacy", icon: "🎓", bg: "bg-blue-50" },
-  { role: "Job Seekers", count: 10, desc: "to enhance employability through job-focused training", icon: "💼", bg: "bg-yellow-50" },
-  { role: "Police Personnel", count: 5, desc: "to strengthen communication and tech skills", icon: "👮‍♂️", bg: "bg-purple-50" },
-  { role: "Journalists / News Reporters", count: 5, desc: "to support ethical and impactful reporting", icon: "📰", bg: "bg-pink-50" },
-];
+function goTo(id) {
+  const heading = document.getElementById(id);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ behavior: calm ? "instant" : "smooth" });
+}
 
-const floatVariants = {
-  floatUpDown: {
-    y: ["0%", "-10%", "0%"],
-    transition: { duration: 6, repeat: Infinity, ease: "easeInOut" },
-  },
-};
+export default function WhatWeDo() {
+  const page = useRef(null);
 
-const WhatWeDo = () => {
-  const navigate = useNavigate();
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia(page);
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const all = selector => gsap.utils.toArray(selector);
+      all("h1, h2").forEach(revealWords);
+      gsap.from(".wedo__lead, .wedo__parts", { opacity: 0, y: 26, duration: 1, delay: .4, stagger: .15, ease: "power3.out", clearProps: "all" });
+      gsap.from(".wedo__photo", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4, delay: .2, ease: "power3.inOut", clearProps: "clipPath" });
+      gsap.fromTo(".wedo__photo img", { yPercent: -10 }, {
+        yPercent: 0, ease: "none",
+        scrollTrigger: { trigger: ".wedo__photo", start: "top bottom", end: "bottom top", scrub: .6 },
+      });
+      all(".wedo__award, .wedo__more, .wedo__people-intro > p, .wedo__eligible, .wedo__mission img, .wedo__mission p, .wedo__mission a").forEach(part => {
+        gsap.from(part, {
+          opacity: 0, y: 36, duration: .9, ease: "power3.out", clearProps: "all",
+          scrollTrigger: replay(part, "top 90%"),
+        });
+      });
+      // People step into each row as it is reached, and the large number counts them in.
+      const total = page.current.querySelector(".wedo__total");
+      const seen = { n: 0 };
+      let reached = 0;
+      total.textContent = "0";
+      const count = to => {
+        reached = to;
+        gsap.to(seen, {
+          n: reached, duration: .9, ease: "power2.out", overwrite: true,
+          onUpdate: () => { total.textContent = Math.round(seen.n); },
+        });
+      };
+      all(".wedo__role").forEach((row, index) => {
+        const sum = roles.slice(0, index + 1).reduce((n, { count }) => n + count, 0);
+        gsap.from(row.querySelectorAll(".wedo__person"), {
+          opacity: 0, y: 22, duration: .55, stagger: .045, ease: "back.out(1.4)", clearProps: "all",
+          scrollTrigger: replay(row, "top 80%", {
+            onLeave: () => count(Math.max(reached, sum)),
+            // Below the screen again: its people step back out of the total.
+            onLeaveBack: () => count(Math.min(reached, sum - roles[index].count)),
+          }),
+        });
+      });
+      return () => { total.textContent = everyone; };
+    });
+    return () => media.revert();
+  }, []);
 
   return (
-    <div className="bg-gradient-to-b from-white via-blue-50 to-teal-50 min-h-screen relative overflow-hidden">
-
-      {/* Decorative Background Shapes */}
-      <motion.div
-        variants={floatVariants}
-        animate="floatUpDown"
-        className="absolute top-0 left-0 w-64 h-64 bg-indigo-100 rounded-full opacity-20 -translate-x-1/2 -translate-y-1/2"
-      />
-      <motion.div
-        variants={floatVariants}
-        animate="floatUpDown"
-        className="absolute bottom-0 right-0 w-96 h-96 bg-pink-100 rounded-full opacity-20 translate-x-1/3 translate-y-1/3"
-      />
-
-      {/* SCHOLARSHIP SECTION */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 lg:px-20 py-16 text-center">
-        <motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-          className="relative text-4xl sm:text-5xl font-extrabold mb-10 
-                     bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 
-                     bg-clip-text text-transparent cursor-pointer 
-                     transition-transform duration-300 hover:scale-105 inline-block"
-        >
-          🎓 Scholarship Opportunities
-          <span className="absolute left-1/2 -bottom-3 w-24 h-1 
-                           bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 
-                           rounded-full transform -translate-x-1/2 opacity-80 
-                           transition-all duration-500 hover:w-40 hover:shadow-[0_0_15px_rgba(168,85,247,0.7)]">
-          </span>
-        </motion.h2>
-
-        <div className="overflow-hidden relative w-full h-10 mt-6">
-          <motion.div
-            animate={{ x: ["100%", "-100%"] }}
-            transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-            className="absolute whitespace-nowrap text-lg sm:text-xl font-semibold 
-                       bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 
-                       bg-clip-text text-transparent"
-          >
-            Unlock your true potential with scholarships that reward brilliance, fuel your dreams, and light the path to a brighter tomorrow. 🌟
-          </motion.div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10 relative">
-          {scholarships.map((scholarship, index) => (
-            <motion.div
-              key={index}
-              className={`${scholarship.bg} p-8 rounded-3xl shadow-xl hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 relative overflow-hidden`}
-              whileHover={{ scale: 1.05 }}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: index * 0.2 }}
-              viewport={{ once: true }}
-            >
-              {/* Floating Icon */}
-              <motion.div
-                variants={floatVariants}
-                animate="floatUpDown"
-                className="absolute -top-5 -right-5 text-4xl opacity-20"
-              >
-                {scholarship.icon}
-              </motion.div>
-
-              <div className="flex items-center mb-3 justify-center">
-                <span className="text-4xl mr-3">{scholarship.icon}</span>
-                <h3 className="text-2xl font-bold text-gray-800">{scholarship.title}</h3>
-              </div>
-              <p className="text-gray-600 text-lg mb-2">
-                <span className="font-medium">Eligibility:</span> {scholarship.target}
-              </p>
-              <p className="text-gray-800 text-xl font-semibold">
-                Amount: {scholarship.amount}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* WHO CAN REGISTER SECTION */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 lg:px-20 py-16 text-center bg-gradient-to-r from-green-50 via-white to-cyan-50 rounded-3xl my-10">
-        <motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-          className="text-4xl sm:text-5xl font-extrabold mb-10 
-                     bg-gradient-to-r from-green-600 via-teal-500 to-cyan-500 
-                     bg-clip-text text-transparent cursor-pointer 
-                     transition-transform duration-300 hover:scale-105 inline-block"
-        >
-          📝 Who Can Register
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          viewport={{ once: true }}
-          className="text-gray-700 text-lg leading-relaxed max-w-3xl mx-auto mb-12"
-        >
-          For each constituency in Karnataka, we are selecting <strong>40 individuals</strong> from diverse backgrounds who will be trained, upskilled, and empowered to make a real impact in their communities.
-        </motion.p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative">
-          {WhoCanRegister.map((item, index) => (
-            <motion.div
-              key={index}
-              className={`${item.bg} p-6 rounded-2xl shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 relative overflow-hidden`}
-              whileHover={{ scale: 1.05 }}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: index * 0.2 }}
-              viewport={{ once: true }}
-            >
-              {/* Floating Icon */}
-              <motion.div
-                variants={floatVariants}
-                animate="floatUpDown"
-                className="absolute -top-5 -right-5 text-3xl opacity-20"
-              >
-                {item.icon}
-              </motion.div>
-
-              <div className="flex items-center mb-3 justify-center">
-                <span className="text-3xl mr-3">{item.icon}</span>
-                <h3 className="text-2xl font-bold text-gray-800">{item.role}</h3>
-              </div>
-              <p className="text-gray-600 mb-1">
-                <span className="font-medium">{item.count} Selected</span>
-              </p>
-              <p className="text-gray-600">{item.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.5 }}
-          viewport={{ once: true }}
-          className="text-gray-700 text-lg leading-relaxed max-w-2xl mx-auto mt-8"
-        >
-          If you belong to any of the above categories and are passionate about learning — you are eligible!
-        </motion.p>
-      </section>
-
-      {/* WOMEN EMPOWERMENT SECTION */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 lg:px-20 py-16 grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-gradient-to-r from-white via-purple-50 to-pink-50 rounded-3xl my-10 shadow-inner">
-        {/* Left Image */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <img
-            src="https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?ixlib=rb-4.0.3&q=80&w=700"
-            alt="Women Empowerment"
-            className="rounded-2xl shadow-xl"
-          />
-        </motion.div>
-
-        {/* Right Text */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Empowering Karnataka: Free Education for 10000+ Lives
-          </h2>
-          <p className="text-gray-600 text-lg leading-relaxed">
-            We are on a mission to transform 10,000 lives across Karnataka by providing completely free skill-based education and digital learning.
+    <div ref={page} className="wedo">
+      <header className="wedo__hero">
+        <div className="wedo__title">
+          <h1>What <em>We Do</em></h1>
+          <p className="wedo__lead">
+            Unlock your true potential with scholarships that reward brilliance, fuel your dreams, and light the path
+            to a brighter tomorrow.
           </p>
-        </motion.div>
+        </div>
+        <div className="wedo__photo">
+          <img src={hero.full} width="1280" height="639" fetchPriority="high" alt={hero.text} />
+        </div>
+        <nav className="wedo__parts" aria-label="On this page">
+          {parts.map(({ id, label }) => (
+            <button key={id} type="button" onClick={() => goTo(id)}>{label} <ArrowDown size={18} aria-hidden="true" /></button>
+          ))}
+        </nav>
+      </header>
+
+      <section className="wedo__awards" aria-labelledby="wedo-awards">
+        <h2 id="wedo-awards" tabIndex={-1}>Scholarship <em>Opportunities</em></h2>
+        <ul>
+          {scholarships.map(({ title, target, amount }) => (
+            <li key={title} className="wedo__award">
+              <h3>{title}</h3>
+              <p><span>Eligibility:</span> {target}</p>
+              <strong>{rupees(amount)}</strong>
+            </li>
+          ))}
+        </ul>
+        {/* Scholarship page hidden for now:
+        <Link className="wedo__more" to="/Scholarship">Find the one for you <ArrowRight size={19} aria-hidden="true" /></Link> */}
+      </section>
+
+      <section className="wedo__people" aria-labelledby="wedo-people">
+        <div className="wedo__people-intro">
+          <h2 id="wedo-people" tabIndex={-1}>Who Can Register</h2>
+          <p className="wedo__count" aria-hidden="true"><b className="wedo__total">{everyone}</b> people in every constituency</p>
+          <p>
+            For each constituency in India, we are selecting <strong>{everyone} individuals</strong> from diverse backgrounds
+            who will be trained, upskilled, and empowered to make a real impact in their communities.
+          </p>
+        </div>
+        {/* One figure for each person selected: together the rows hold all forty. */}
+        <ul className="wedo__roles">
+          {roles.map(({ role, count, text }) => (
+            <li key={role} className="wedo__role">
+              <div className="wedo__figures" aria-hidden="true">
+                {Array.from({ length: count }, (_, index) => (
+                  <svg key={index} className="wedo__person" viewBox="0 0 24 36">
+                    <circle cx="12" cy="8" r="6.5" />
+                    <path d="M1 36C1 23 5 17 12 17C19 17 23 23 23 36Z" />
+                  </svg>
+                ))}
+              </div>
+              <div>
+                <h3>{role}</h3>
+                <p><strong>{count} selected</strong> {text}</p>
+              </div>
+              <Link to="/contact" state={{ message: `I would like to register. I belong to this category: ${role}.` }} aria-label={`Register: ${role}`}>
+                Register <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="wedo__eligible">
+          If you belong to any of the above categories and are passionate about learning, <em>you are eligible!</em>
+        </p>
+      </section>
+
+      <section className="wedo__mission" aria-labelledby="wedo-mission">
+        <img src={learning.full} width="1280" height="822" loading="lazy" alt={learning.text} />
+        <div>
+          <h2 id="wedo-mission" tabIndex={-1}>Empowering India: <em>Free Education for 10,000+ Lives</em></h2>
+          <p>
+            We are on a mission to transform 10,000 lives across India by providing completely free skill-based
+            education and digital learning.
+          </p>
+          <Link to="/education">Explore education <ArrowRight size={19} aria-hidden="true" /></Link>
+        </div>
       </section>
     </div>
   );
-};
-
-export default WhatWeDo;
+}

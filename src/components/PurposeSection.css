@@ -1,0 +1,61 @@
+/* Vision and mission: two open editorial spreads joined by a golden thread.
+   The cream on top matches the programs section, the tint below matches the stats section. */
+.purpose {
+  --navy: #1b2358;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(3rem, 6vw, 5rem) 1.25rem clamp(4.5rem, 9vw, 8rem);
+  background:
+    linear-gradient(180deg, #fef9f0 55%, #fef9f000),
+    linear-gradient(90deg, #fefce8, #fdf2f8);
+}
+.purpose__inner { max-width: 76rem; margin-inline: auto; }
+.purpose__part { display: grid; gap: 2.25rem; align-items: center; }
+.purpose__part + .purpose__part { margin-top: 4.5rem; }
+
+.purpose__media { position: relative; }
+.purpose__frame { position: relative; overflow: hidden; }
+.purpose__frame img { display: block; width: 100%; height: 106.5%; object-fit: cover; }
+.purpose__sun { position: absolute; border-radius: 50%; background: linear-gradient(200deg, #ffd48a, #ffb347); }
+
+/* Vision: a doorway with the sun coming up behind it. */
+.purpose__part--vision .purpose__media { width: min(100%, 27rem); }
+.purpose__part--vision .purpose__frame { aspect-ratio: 5 / 6; border-radius: 50vw 50vw 1.25rem 1.25rem; }
+.purpose__part--vision .purpose__sun { width: 62%; aspect-ratio: 1; top: -5%; right: -17%; }
+
+/* Mission: a wide window onto the work itself. */
+.purpose__part--mission .purpose__frame { aspect-ratio: 63 / 42; border-radius: 1.25rem 1.25rem 9rem 1.25rem; }
+.purpose__part--mission .purpose__sun { width: 34%; aspect-ratio: 1; bottom: -9%; left: -6%; background: linear-gradient(20deg, #f6c9b4, #ffdfb8); }
+
+.purpose__copy h2 { color: #a85708; font-size: 1.1rem; font-weight: 700; }
+.purpose__copy h3 {
+  margin-top: .6rem;
+  color: var(--navy);
+  font-size: clamp(2.1rem, 4.6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.purpose__copy em { color: #d9750f; font-style: normal; }
+.purpose__copy p {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  color: #343a63;
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  line-height: 1.6;
+}
+.purpose__thread { display: none; }
+
+@media (min-width: 56rem) {
+  .purpose__part--vision { grid-template-columns: 27rem 1fr; gap: clamp(5rem, 9vw, 8.5rem); }
+  .purpose__part--mission { grid-template-columns: 1fr 1.25fr; gap: clamp(3rem, 5vw, 5rem); }
+  .purpose__part--mission .purpose__media { order: 2; }
+  .purpose__part--mission .purpose__frame { border-radius: 1.25rem 1.25rem 1.25rem 11rem; }
+  .purpose__part--mission .purpose__sun { left: auto; right: -5%; }
+  .purpose__thread { display: block; width: 100%; height: auto; margin-block: -1.5rem 1rem; overflow: visible; }
+  .purpose__thread path { fill: none; stroke: #f0a63a; stroke-width: 3; stroke-linejoin: round; }
+  .purpose__thread .purpose__line { stroke-dasharray: 1; }
+  .purpose__thread .purpose__tip { stroke: #d9750f; stroke-width: 4.5; stroke-linecap: round; }
+  .purpose__thread + .purpose__part { margin-top: 0; }
+}

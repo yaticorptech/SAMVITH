@@ -1,0 +1,80 @@
+/* Volunteer: the logo's hands gather around the volunteer's name. The form itself is styled in DonateNow.css. */
+.volunteer__side {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.5rem;
+  border-radius: 1.25rem 3.5rem;
+  color: #e9e4ea;
+  background: radial-gradient(circle at 50% 78%, #45508f 0, #2b346d 38%, #1a2256 78%);
+}
+.volunteer__side h1 { color: #fff8ee; font-size: clamp(2.1rem, 4vw, 3.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+.volunteer__side > p { margin-top: .6rem; font-size: 1.1rem; line-height: 1.55; }
+
+.volunteer__hold {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: min(100%, 27rem);
+  aspect-ratio: 1500 / 570;
+  margin: 1.75rem auto 0;
+  padding-inline: 17%;
+  text-align: center;
+}
+.volunteer__hold i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(200deg, #ffd27a 20%, #f0902c 75%);
+  -webkit-mask: var(--hand) center / 100% 100% no-repeat;
+  mask: var(--hand) center / 100% 100% no-repeat;
+  transform: translate(calc(var(--open) * -1%), calc(var(--open) * 5%)) rotate(calc(var(--open) * -2deg));
+  transform-origin: 14% 48%;
+}
+.volunteer__hold i:nth-child(2) {
+  transform: translate(calc(var(--open) * 1%), calc(var(--open) * 5%)) rotate(calc(var(--open) * 2deg));
+  transform-origin: 86% 48%;
+}
+.volunteer__hold strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  color: #aeb4d6;
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.volunteer__hold[data-named="true"] strong { color: #fff8ee; }
+.volunteer__hold span { margin-top: .3rem; color: #ffc566; font-size: .95rem; font-weight: 600; }
+.volunteer__skills { overflow-wrap: anywhere; text-align: center; }
+.volunteer__skills b { color: #ffc566; font-weight: 650; }
+
+.volunteer__ideas { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.6rem; }
+.volunteer__ideas button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .55rem 1.15rem;
+  border: 1.5px solid #1b235826;
+  border-radius: 1.3rem .45rem;
+  color: var(--navy);
+  background: #fff;
+  font-weight: 650;
+}
+.volunteer__ideas button:hover { border-color: #f49a2c; background: #fff6e8; }
+.volunteer__ideas button[aria-pressed="true"] { border-color: var(--navy); color: #ffc566; background: var(--navy); }
+
+@media (min-width: 60rem) {
+  /* Mirrors the donate page: here the form leads and the panel sits on the right. */
+  .volunteer .donate__inner { grid-template-columns: 1.25fr 1fr; }
+  .volunteer__side { order: 2; align-self: start; min-height: 36rem; padding: 3.25rem 3rem 3rem; border-radius: 1.75rem 9rem; }
+  .volunteer__hold { margin-block: auto 0; }
+  .volunteer__skills { margin-bottom: auto; padding-top: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .volunteer__hold i { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .volunteer__hold strong { transition: color .3s; }
+}

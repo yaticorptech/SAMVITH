@@ -1,0 +1,92 @@
+/* Impact: India as a field of lights on a night-navy stage, with the figures set large beside it. */
+.impact {
+  padding: 1rem .75rem clamp(4rem, 7vw, 6.5rem);
+  background: linear-gradient(90deg, #fefce8, #fdf2f8); /* continues the section above */
+}
+.impact__stage {
+  display: grid;
+  gap: 2.5rem;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 5rem);
+  border-radius: 2rem 2rem 5.5rem 2rem;
+  color: #fff8ee;
+  background:
+    radial-gradient(ellipse 60% 70% at 18% 100%, #7a5a8a80, transparent),
+    linear-gradient(160deg, #2b346d, #161d4a 75%);
+  box-shadow: 0 40px 70px -40px #1a2256b3;
+}
+
+.impact__copy { order: -1; }
+.impact__copy h2 {
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.impact__copy em { color: #ffc566; font-style: normal; }
+.impact__copy dl { margin: clamp(1.5rem, 3vw, 2.75rem) 0 0; }
+.impact__copy dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: clamp(.8rem, 1.5vw, 1.25rem);
+  border-top: 1px solid #ffffff2b;
+}
+.impact__copy dt { color: #dcd9f2; font-size: clamp(1rem, 1.5vw, 1.2rem); }
+.impact__figure {
+  margin: 0;
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.impact__figure b { font-weight: inherit; }
+
+/* ---------- Map ---------- */
+/* The view moves from the whole country in to Karnataka, so the frame crops; its edges fade out. */
+.impact__map svg {
+  display: block;
+  width: 100%;
+  max-width: 27rem;
+  height: auto;
+  margin-inline: auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+.impact__map image { opacity: .55; }
+.impact__pin circle { fill: #ffc566; }
+.impact__pin .impact__pulse { fill: none; stroke: #ffc566; stroke-width: .7; transform-box: fill-box; transform-origin: center; opacity: .45; }
+.impact__label path { fill: none; stroke: #ffc56699; stroke-width: .6; }
+/* Lettering is sized in map units, so phones (a smaller map) get larger units. The dark edge
+   keeps a name readable where it crosses the dots. */
+.impact__label text { fill: #fff8ee; font-size: 11px; font-weight: 700; paint-order: stroke; stroke: #1d2454; stroke-width: 2px; stroke-linejoin: round; }
+.impact__label tspan { fill: #dcd9f2; font-size: 9.4px; font-weight: 500; }
+
+/* The names are on the map at every size; this list repeats them for screen readers only. */
+.impact__places { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); list-style: none; }
+@media (min-width: 48rem) {
+  .impact__map svg { max-width: 38rem; }
+  .impact__label path { stroke-width: .5; }
+  .impact__label text { font-size: 7.4px; stroke-width: 1.4px; }
+  .impact__label tspan { font-size: 6px; }
+}
+@media (min-width: 64rem) {
+  .impact__stage { grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(2.5rem, 5vw, 5rem); border-radius: 2.5rem 2.5rem 10rem 2.5rem; }
+  .impact__copy { order: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .impact__pulse { animation: impact-pulse 2.8s ease-out infinite; }
+  .impact g:nth-of-type(even) .impact__pulse { animation-delay: 1.1s; }
+}
+@keyframes impact-pulse {
+  from { opacity: .8; transform: scale(.4); }
+  to { opacity: 0; transform: scale(1.7); }
+}

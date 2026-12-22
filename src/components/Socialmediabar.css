@@ -1,0 +1,61 @@
+/* Social dock on the right edge: a slim tab joined to the edge on phones, a floating capsule on larger screens. */
+.social-dock {
+  position: fixed;
+  z-index: 50;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  border-radius: 1.15rem 0 0 .4rem;
+  background: #1b2358;
+  box-shadow: 0 14px 28px -14px #1b2358b3, 0 0 0 1px #ffffff2e;
+  transition: translate .45s cubic-bezier(.2, .7, .2, 1), visibility .45s;
+}
+.social-dock[data-footer="true"] { translate: calc(100% + 1.5rem) -50%; visibility: hidden; }
+.social-dock ul { display: flex; flex-direction: column; margin: 0; padding: .35rem 0; list-style: none; }
+.social-dock a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 42px;
+  color: #ffd591;
+  transition: color .2s, background-color .2s;
+}
+.social-dock a svg { width: 15px; height: 15px; }
+.social-dock a:hover, .social-dock a:focus-visible { color: #1b2358; background: #ffbc52; }
+.social-dock a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.social-dock a span { display: none; }
+
+/* Phones: in every section between the home hero and the footer. */
+@media (max-width: 47.99rem) {
+  .social-dock[data-hero="true"] { translate: calc(100% + 1.5rem) -50%; visibility: hidden; }
+}
+
+@media (min-width: 48rem) {
+  .social-dock { right: .75rem; border-radius: 999px; box-shadow: 0 16px 32px -14px #1b2358b3, 0 0 0 1px #ffffff2e; }
+  .social-dock ul { gap: .125rem; padding: .25rem; }
+  .social-dock a { width: 44px; height: 44px; border-radius: 50%; color: #fff3df; }
+  .social-dock a svg { width: 17px; height: 17px; }
+  .social-dock a span {
+    display: block;
+    position: absolute;
+    right: calc(100% + .75rem);
+    padding: .4rem .8rem;
+    border-radius: 999px;
+    color: #fff3df;
+    background: #1b2358;
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 8px 0;
+    pointer-events: none;
+    transition: opacity .2s, translate .2s;
+  }
+  .social-dock a:hover, .social-dock a:focus-visible { color: #1b2358; }
+  .social-dock a:hover span, .social-dock a:focus-visible span { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-dock, .social-dock a, .social-dock a span { transition: none; }
+}

@@ -1,235 +1,84 @@
 // src/pages/Contact.jsx
-import React, { useState } from "react";
-import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
-import confetti from "canvas-confetti";
-import { motion } from "framer-motion";
-import {
-  FaUser,
-  FaEnvelope,
-  FaPhone,
-  FaMapMarkerAlt,
-  FaCommentDots,
-} from "react-icons/fa";
+import { useLocation } from "react-router-dom";
+import { Mail, Phone } from "lucide-react";
+import GuidedForm from "../components/GuidedForm";
+import { email, phone, required, useGuidedForm } from "../components/useGuidedForm";
+import logo from "../assets/images/donate/samvith-logo.webp";
+import "./Contact.css";
 
-const GOOGLE_SCRIPT_URL ="https://script.google.com/macros/s/AKfycbyhRiBJskqD9n98LlAhSI9SLGwdpiKU2x-WSoZ2AdfpRF9ul1xHwYH4lOkzOvWLnAigMw/exec";
-
-const Contact = () => {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    address: "",
-    feedback: "",
-  });
-
-  const [loading, setLoading] = useState(false);
-
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const form = new FormData();
-      Object.keys(formData).forEach((key) => form.append(key, formData[key]));
-
-      const res = await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        body: form,
-      });
-
-      const text = await res.text();
-      console.log("Raw response from server:", text);
-
-      let result;
-      try {
-        result = JSON.parse(text);
-      } catch (err) {
-        throw new Error("Invalid JSON response from Google Script");
-      }
-
-      if (result.status === "success") {
-        confetti({ particleCount: 200, spread: 90, origin: { y: 0.6 } });
-
-        Swal.fire({
-          title: "🎉 Thank You!",
-          html: `
-            <div style="font-size: 1.2rem; line-height: 1.6; color: #374151;">
-              <p>Your feedback has been <b>successfully submitted</b>!</p>
-              <p>💡 We truly value your input.</p>
-              <p style="font-weight: 600; color: #4f46e5;">Redirecting to homepage...</p>
-            </div>
-          `,
-          icon: "success",
-          showConfirmButton: false,
-          timer: 3000,
-          timerProgressBar: true,
-          position: "center",
-        }).then(() => {
-          navigate("/");
-        });
-
-        setFormData({
-          firstName: "",
-          lastName: "",
-          email: "",
-          phone: "",
-          address: "",
-          feedback: "",
-        });
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Oops!",
-          text: result.message || "Something went wrong.",
-        });
-      }
-    } catch (error) {
-      console.error("Submission error:", error);
-      Swal.fire({
-        icon: "error",
-        title: "Oops!",
-        text: "Failed to submit your feedback. Please try again.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-pink-50 py-16 px-4 sm:px-10">
-      {/* Header */}
-      <motion.div
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1 }}
-        className="text-center mb-12"
-      >
-        <h1 className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-pink-600">
-          Contact Us
-        </h1>
-        <p className="text-gray-700 text-lg sm:text-xl max-w-2xl mx-auto mt-4">
-          We’d love to hear from you 💌. Share your thoughts below —{" "}
-          <span className="text-indigo-600 font-semibold">your feedback matters!</span>
-        </p>
-      </motion.div>
-
-      {/* Form */}
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1, ease: "easeOut" }}
-        className="max-w-xl mx-auto bg-white rounded-3xl shadow-2xl p-10 relative overflow-hidden"
-      >
-        {/* Floating Background Effects */}
-        <div className="absolute -top-10 -right-10 w-40 h-40 bg-pink-200 rounded-full mix-blend-multiply blur-2xl opacity-40 animate-pulse"></div>
-        <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-indigo-200 rounded-full mix-blend-multiply blur-2xl opacity-40 animate-pulse"></div>
-
-        <form className="space-y-6 relative z-10" onSubmit={handleSubmit}>
-          {/* First & Last Name */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="relative">
-              <FaUser className="absolute top-3 left-3 text-gray-400" />
-              <input
-                type="text"
-                name="firstName"
-                value={formData.firstName}
-                onChange={handleChange}
-                placeholder="First Name"
-                className="pl-10 w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400"
-                required
-              />
-            </div>
-            <div className="relative">
-              <FaUser className="absolute top-3 left-3 text-gray-400" />
-              <input
-                type="text"
-                name="lastName"
-                value={formData.lastName}
-                onChange={handleChange}
-                placeholder="Last Name"
-                className="pl-10 w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Email & Phone */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="relative">
-              <FaEnvelope className="absolute top-3 left-3 text-gray-400" />
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="Email"
-                className="pl-10 w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400"
-                required
-              />
-            </div>
-            <div className="relative">
-              <FaPhone className="absolute top-3 left-3 text-gray-400" />
-              <input
-                type="text"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="Phone Number"
-                className="pl-10 w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Address */}
-          <div className="relative">
-            <FaMapMarkerAlt className="absolute top-3 left-3 text-gray-400" />
-            <textarea
-              name="address"
-              rows="2"
-              value={formData.address}
-              onChange={handleChange}
-              placeholder="Your Address"
-              className="pl-10 w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400"
-              required
-            />
-          </div>
-
-          {/* Feedback */}
-          <div className="relative">
-            <FaCommentDots className="absolute top-3 left-3 text-gray-400" />
-            <textarea
-              name="feedback"
-              rows="4"
-              value={formData.feedback}
-              onChange={handleChange}
-              placeholder="Your Feedback"
-              className="pl-10 w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400"
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className={`w-full py-3 rounded-xl font-semibold text-white transition ${
-              loading
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-gradient-to-r from-indigo-600 to-pink-600 hover:from-indigo-700 hover:to-pink-700"
-            }`}
-          >
-            {loading ? "Submitting..." : "Submit Feedback"}
-          </button>
-        </form>
-      </motion.div>
-    </div>
-  );
+const validators = {
+  feedback: required("Please write your message"),
+  firstName: required("First name is required"),
+  lastName: required("Last name is required"),
+  email,
+  phone,
+  address: required("Address is required"),
 };
 
-export default Contact;
+const STEPS = [
+  { title: "What would you like to tell us?", fields: ["feedback"] },
+  { title: "Who is it from?", fields: ["firstName", "lastName"] },
+  { title: "How can we reach you?", fields: ["email", "phone"] },
+  { title: "Where are you writing from?", fields: ["address"] },
+];
+
+export default function Contact() {
+  const { state } = useLocation(); // other pages can start the message, e.g. asking about a scholarship
+  const flow = useGuidedForm({
+    id: "contact", steps: STEPS, validators,
+    initial: { firstName: "", lastName: "", email: "", phone: "", address: "", feedback: state?.message ?? "" },
+  });
+  const { step, form, done, field } = flow;
+  const sender = `${form.firstName} ${form.lastName}`.trim();
+
+  return (
+    <div className="donate contact">
+      <header className="contact__head">
+        <div>
+          <h1>Contact Us</h1>
+          <p>We’d love to hear from you. Share your thoughts below, your feedback matters.</p>
+        </div>
+        <ul>
+          <li><a href="tel:+918951355158"><Phone size={20} aria-hidden="true" /> +91 89513 55158</a></li>
+          <li><a href="mailto:contact@samvithfoundation.com"><Mail size={20} aria-hidden="true" /> contact@samvithfoundation.com</a></li>
+        </ul>
+      </header>
+
+      <div className="donate__inner">
+        {/* A postcard to the foundation that fills in as the visitor answers, and is postmarked once sent. */}
+        <div className="contact__desk" aria-hidden="true">
+          <div className="contact__card" data-sent={done} style={{ "--left": done ? 0 : STEPS.length - step }}>
+            <div className="contact__paper">
+              <p className="contact__message" data-empty={!form.feedback.trim()}>{form.feedback.trim() || "Dear Samvith,"}</p>
+              <div className="contact__address">
+                <span className="contact__stamp"><img src={logo} width="900" height="261" alt="" /></span>
+                <p><small>To</small>Samvith Foundation</p>
+                <p><small>From</small>{sender}</p>
+                <p>{form.address.trim()}</p>
+              </div>
+              <span className="contact__postmark">Sent</span>
+            </div>
+          </div>
+        </div>
+
+        <GuidedForm flow={flow} submitLabel="Send message" failedText="We couldn’t send your message."
+          thanks={{ title: `Thank you, ${form.firstName.trim()}!`, text: "Your message has been sent. We truly value your input." }}>
+          {step === 0 && field("feedback", "Your message", { rows: 6 })}
+          {step === 1 && (
+            <>
+              {field("firstName", "First name", { autoComplete: "given-name" })}
+              {field("lastName", "Last name", { autoComplete: "family-name" })}
+            </>
+          )}
+          {step === 2 && (
+            <>
+              {field("email", "Email address", { type: "email", autoComplete: "email" })}
+              {field("phone", "Phone number", { type: "tel", autoComplete: "tel" })}
+            </>
+          )}
+          {step === 3 && field("address", "Your address", { rows: 3, autoComplete: "street-address" })}
+        </GuidedForm>
+      </div>
+    </div>
+  );
+}

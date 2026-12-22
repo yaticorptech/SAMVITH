@@ -1,0 +1,22 @@
+/* The back arrow above every page but the home page. Its background is the colour every page begins with. */
+.page-back { padding: .6rem 1.25rem 0; background: #fdf8f5; }
+.page-back > div { max-width: 76rem; margin-inline: auto; }
+.back-arrow {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #1b2358;
+  background: #ffe6bf;
+}
+.back-arrow::before { content: ""; position: absolute; inset: -5px; } /* small to look at, still easy to tap */
+.back-arrow:hover { background: #ffc566; }
+.back-arrow:focus-visible { outline: 3px solid #1b2358; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .back-arrow { transition: background-color .2s; }
+  .back-arrow svg { transition: translate .25s; }
+  .back-arrow:hover svg { translate: -2px 0; }
+}

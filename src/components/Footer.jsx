@@ -1,132 +1,151 @@
 // src/components/Footer.jsx
-import React from "react";
-import {
-  Facebook,
-  Twitter,
-  Instagram,
-  Linkedin,
-  Phone,
-  Mail,
-  ArrowUp,
-} from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { Link } from "react-router-dom";
-import logo from "../assets/images/logo.png";
+import { ArrowUp, ArrowUpRight, Heart, Mail, Phone } from "lucide-react";
+import { socials } from "./socials";
+import foundationLogo from "../assets/images/samvith-header.png"; // the navbar's logo
+import yaticorpLogo from "../assets/images/yaticorp-logo.png";
+import "./Footer.css";
 
-const Footer = () => {
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+const explore = [
+  { to: "/", label: "Home" },
+  { to: "/about", label: "About us" },
+  { to: "/gallery", label: "Gallery" },
+  { to: "/news-blogs", label: "News & blogs" },
+  { to: "/contact", label: "Contact us" },
+];
+
+const programs = [
+  { to: "/wedo", label: "Program overview" },
+  { to: "/education", label: "Education" },
+  // { to: "/Scholarship", label: "Scholarships" }, // page hidden for now
+  { to: "/Volunteer", label: "Volunteer" },
+];
+
+function LinkList({ id, title, links }) {
+  return (
+    <nav aria-labelledby={id}>
+      <h2 id={id} className="site-foot__heading">{title}</h2>
+      <ul className="site-foot__list">
+        {links.map(({ to, label }) => (
+          <li key={to}><Link to={to}>{label}</Link></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export default function Footer() {
+  // The back-to-top button floats in only once the footer scrolls into view.
+  const footer = useRef(null);
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting));
+    watcher.observe(footer.current);
+    return () => watcher.disconnect();
+  }, []);
+
+  // The footer rises in piece by piece the first time it is reached, on any page.
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia(footer);
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const watchers = [".site-foot__brand > *", ".site-foot__links > *, .site-foot__contact", ".site-foot__base > *"].map(parts => {
+        const rise = gsap.from(parts, {
+          opacity: 0, y: 30, duration: .9, stagger: .1, ease: "power3.out", clearProps: "all", paused: true,
+        });
+        const first = footer.current.querySelector(parts.split(" ")[0]);
+        const watcher = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) rise.play();
+        }, { rootMargin: "0px 0px -6% 0px" });
+        // Rewound once it is out of sight below, so it rises again on the next visit.
+        const rewind = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) rise.pause(0);
+        }, { rootMargin: "0px 0px 60px 0px" });
+        watcher.observe(first);
+        rewind.observe(first);
+        return [watcher, rewind];
+      });
+      return () => watchers.flat().forEach(watcher => watcher.disconnect());
+    });
+    return () => media.revert();
+  }, []);
+
+  function scrollToTop() {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  }
 
   return (
-    <footer className="relative bg-gray-400/60 text-gray-800 py-10 overflow-hidden">
-      {/* Decorative background blur shapes */}
-      <div className="absolute top-0 left-0 w-20 h-20 bg-pink-200 rounded-full blur-3xl opacity-30 animate-pulse"></div>
-      <div className="absolute bottom-0 right-0 w-28 h-28 bg-yellow-200 rounded-full blur-3xl opacity-30 animate-pulse"></div>
+    <>
+    <footer ref={footer} className="site-foot">
+      <div className="site-foot__sky" aria-hidden="true"><i /><i /></div>
 
-      {/* Footer container */}
-      <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-10">
-        {/* Main footer grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 text-center sm:text-left">
-          {/* Logo + About */}
-          <div className="flex flex-col items-center sm:items-start space-y-3">
-            <img
-              src={logo}
-              alt="Samvith Logo"
-              className="w-40 sm:w-48 object-contain"
-            />
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-              Samvith Foundation
-            </h2>
-            <p className="text-gray-700 text-base leading-snug max-w-xs">
-              Empowering communities with trust, values, and education —
-              transforming lives.
-            </p>
+      <div className="site-foot__inner">
+        <div className="site-foot__top">
+          <div className="site-foot__brand">
+            <Link to="/" className="site-foot__logo" aria-label="Samvith Foundation home">
+              <img src={foundationLogo} alt="Samvith Foundation" width="400" height="154" loading="lazy" decoding="async" />
+            </Link>
+            <div className="site-foot__actions">
+              <Link to="/donate-now">
+                <Heart size={16} aria-hidden="true" /> Donate now
+              </Link>
+              <Link to="/Volunteer">
+                Volunteer <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="flex flex-col items-center sm:items-start space-y-2">
-  <h3 className="text-base font-semibold text-indigo-700 uppercase tracking-wide">
-    Quick Links
-  </h3>
-  <ul className="space-y-1 text-gray-700 font-medium text-base">
-    {[
-      { name: "Home", to: "/" },
-      { name: "About Us", to: "/about" },
-      // { name: "Trustees", to: "/trustee" },
-      { name: "Contact", to: "/contact" },
-      { name: "News & Blogs", to: "/news-blogs" }
-    ].map((link) => (
-      <li key={link.name}>
-        <Link
-          to={link.to}
-          className="hover:text-indigo-600 transition-colors duration-300"
-        >
-          {link.name}
-        </Link>
-      </li>
-    ))}
-  </ul>
-</div>
+          <div className="site-foot__links">
+            <LinkList id="foot-explore" title="Explore" links={explore} />
+            <LinkList id="foot-programs" title="What we do" links={programs} />
+          </div>
 
-
-          {/* Contact & Social */}
-          <div className="flex flex-col items-center sm:items-start lg:items-end space-y-3">
-            <h3 className="text-base font-semibold text-indigo-700 uppercase tracking-wide">
-              Contact Us
-            </h3>
-            <div className="flex flex-col items-center sm:items-start lg:items-end text-base space-y-1">
-              <a
-                href="mailto:contact@samvithfoundation.com"
-                className="inline-flex items-center gap-2 hover:text-indigo-600 transition duration-300"
-              >
-                <Mail size={16} /> contact@samvithfoundation.com
-              </a>
-              <a
-                href="tel:+918951355158"
-                className="inline-flex items-center gap-2 hover:text-indigo-600 transition duration-300"
-              >
-                <Phone size={16} /> +91 89513 55158
-              </a>
-            </div>
-
-            {/* Social Icons */}
-            <div className="flex space-x-3 mt-2">
-              {[
-                { icon: <Facebook size={18} />, color: "#1877F2" },
-                { icon: <Twitter size={18} />, color: "#1DA1F2" },
-                {
-                  icon: <Instagram size={18} />,
-                  color:
-                    "radial-gradient(circle at 30% 30%, #fdf497, #fd5949, #d6249f, #285AEB)",
-                },
-                { icon: <Linkedin size={18} />, color: "#0077B5" },
-              ].map((social, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="p-2.5 rounded-full hover:scale-110 transition-transform shadow-md"
-                  style={{ background: social.color }}
-                >
-                  {React.cloneElement(social.icon, { className: "text-white" })}
+          <div className="site-foot__contact">
+            <h2 className="site-foot__heading">Talk to us</h2>
+            <ul className="site-foot__list">
+              <li>
+                <a href="mailto:contact@samvithfoundation.com">
+                  <Mail size={17} aria-hidden="true" /> contact@samvithfoundation.com
                 </a>
+              </li>
+              <li>
+                <a href="tel:+918951355158">
+                  <Phone size={17} aria-hidden="true" /> +91 89513 55158
+                </a>
+              </li>
+            </ul>
+            <ul className="site-foot__social" aria-label="Samvith Foundation on social media">
+              {socials.map(({ href, label, Icon }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                    <Icon size={17} aria-hidden="true" />
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-gray-200 mt-8 pt-4 text-center text-black-700 text-sm">
-          © {new Date().getFullYear()} Samvith Foundation — All Rights Reserved
+        <div className="site-foot__base">
+          <p>Copyright © {new Date().getFullYear()} Samvith Foundation. <span>All rights reserved.</span></p>
+
+          <a className="site-foot__dev" href="https://www.yaticorp.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Developed by YatiCorp (opens in a new tab)">
+            <span>Developed by</span>
+            <span className="site-foot__dev-mark">
+              <img src={yaticorpLogo} alt="" width="240" height="33" loading="lazy" decoding="async" />
+            </span>
+          </a>
         </div>
       </div>
-
-      {/* Back to Top Button */}
-      <button
-        onClick={scrollToTop}
-        className="absolute bottom-6 right-6 bg-indigo-600 hover:bg-indigo-500 text-white p-3 rounded-full shadow-md transition-transform hover:scale-110"
-      >
-        <ArrowUp size={20} />
-      </button>
     </footer>
-  );
-};
 
-export default Footer;
+    <button type="button" className="foot-top" data-show={atEnd} onClick={scrollToTop}
+      aria-label="Back to top" title="Back to top">
+      <ArrowUp size={18} aria-hidden="true" />
+    </button>
+    </>
+  );
+}

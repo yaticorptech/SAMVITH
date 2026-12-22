@@ -1,0 +1,167 @@
+/* Donate: a short guided flow beside a plant that grows one stage per step. */
+.donate {
+  --navy: #1b2358;
+  --body: #454b70;
+  --line: #1b235826;
+  padding: clamp(1.25rem, 3vw, 2.5rem) 1rem clamp(4rem, 7vw, 6rem);
+  color: var(--body);
+  background: linear-gradient(180deg, #fdf8f5, #fffcf6);
+}
+.donate__inner { display: grid; gap: 2rem; max-width: 74rem; margin-inline: auto; }
+
+.donate__side {
+  display: grid;
+  grid-template-columns: 1fr 9rem;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 3.5rem 1.25rem;
+  background: linear-gradient(170deg, #fff0d8, #ffdcb0);
+}
+.donate__side h1 { color: var(--navy); font-size: clamp(2.1rem, 4vw, 3.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+.donate__side > p:not(.donate__sum) { grid-column: 1; margin-top: .5rem; line-height: 1.55; }
+.donate__plant { grid-area: 1 / 2 / span 3; display: block; width: 100%; height: auto; }
+.donate__sum { grid-column: 1; margin-top: .75rem; }
+.donate__sum strong { margin-left: .35rem; color: var(--navy); font-size: 1.35rem; font-weight: 800; }
+
+.donate__main { min-width: 0; padding: .5rem .25rem; }
+.donate__main h2 {
+  margin: 1.75rem 0 1.5rem;
+  color: var(--navy);
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  scroll-margin-top: 9rem;
+  outline: none;
+  text-wrap: balance;
+}
+.donate__main h3 { color: var(--navy); font-size: 1.1rem; font-weight: 700; }
+
+/* ---------- Fields ---------- */
+.donate__field + .donate__field { margin-top: 1.1rem; }
+.donate__field label { display: block; margin-bottom: .4rem; color: var(--navy); font-weight: 650; }
+.donate__field input, .donate__field textarea {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: .8rem 1.1rem;
+  border: 1.5px solid #8286a3;
+  border-radius: .9rem;
+  color: var(--navy);
+  background: #fff;
+  font-size: 1.05rem;
+}
+.donate__field input::placeholder { color: #767a98; }
+.donate__field input:focus, .donate__field textarea:focus { border-color: var(--navy); outline: 3px solid #ffbf6180; }
+.donate__field [aria-invalid="true"] { border-color: #b3261e; }
+.donate__help, .donate__error { margin-top: .4rem; font-size: .95rem; line-height: 1.45; }
+.donate__error { color: #b3261e; font-weight: 600; }
+
+.donate__amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); gap: .6rem; margin-bottom: 1.5rem; }
+.donate__amounts button {
+  min-height: 56px;
+  border: 1.5px solid var(--line);
+  border-radius: 1.4rem .5rem;
+  color: var(--navy);
+  background: #fff;
+  font-size: 1.1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.donate__amounts button:hover { border-color: #f49a2c; background: #fff6e8; }
+.donate__amounts button[aria-pressed="true"] { border-color: var(--navy); color: #ffc566; background: var(--navy); }
+
+/* ---------- Payment ---------- */
+.donate__lead { margin-bottom: 1.25rem; font-size: 1.1rem; line-height: 1.5; }
+.donate__lead strong { color: var(--navy); }
+.donate__upi { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; }
+.donate__upi img { width: 12.5rem; height: 12.5rem; border: 1.5px solid var(--line); border-radius: 1rem; background: #fff; }
+.donate__id { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .5rem 0 1rem; color: var(--navy); font-size: 1.1rem; font-weight: 600; }
+.donate__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 40px;
+  padding: .3rem .9rem;
+  border-radius: 999px;
+  color: var(--navy);
+  background: #ffe6bf;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.donate__copy:hover { background: #ffd596; }
+.donate__app { display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: .5rem 1.3rem; border: 1.5px solid var(--navy); border-radius: 999px; color: var(--navy); font-weight: 700; }
+.donate__app:hover { color: #fff8ee; background: var(--navy); }
+@media (hover: hover) and (pointer: fine) { .donate__app { display: none; } } /* UPI apps live on phones */
+/* Phones: the QR code and the UPI details stack, so centre them as one column. */
+@media (max-width: 34rem) {
+  .donate__upi { flex-direction: column; text-align: center; }
+  .donate__id { justify-content: center; }
+}
+
+.donate__bank { margin-top: 1.5rem; border-block: 1px solid var(--line); }
+.donate__bank summary { padding: 1rem 0; color: var(--navy); font-weight: 700; cursor: pointer; }
+.donate__bank dl { padding-bottom: .75rem; }
+.donate__bank dl > div, .donate__review > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; min-height: 48px; }
+.donate__bank dd, .donate__review dd { color: var(--navy); font-weight: 650; overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  .donate__bank dl > div, .donate__review > div { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; padding-block: .4rem; }
+  .donate__bank dt, .donate__review dt { grid-column: 1 / -1; font-size: .9rem; }
+}
+
+.donate__receipt { margin: 1.75rem 0 1.25rem; }
+.donate__receipt ol { margin-top: .6rem; padding-left: 1.3rem; list-style: decimal; line-height: 1.6; }
+.donate__receipt a { color: #9a4d05; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.donate__receipt a svg { display: inline; vertical-align: -1px; }
+
+.donate__review { margin-top: 1.75rem; border-top: 1px solid var(--line); }
+.donate__review > div { border-bottom: 1px solid var(--line); padding-block: .3rem; }
+.donate__review button { min-height: 44px; padding-inline: .5rem; color: #9a4d05; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.donate__failed { margin-top: 1.5rem; padding: 1rem 1.2rem; border-radius: .9rem; color: #8c1d18; background: #fdeceb; line-height: 1.5; }
+
+/* ---------- Actions ---------- */
+.donate__nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+.donate__back, .donate__next { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 54px; border-radius: 999px; font-weight: 750; }
+.donate__back { padding-inline: .5rem 1rem; color: var(--navy); }
+.donate__back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.donate__next { margin-left: auto; padding: .7rem 1.8rem; color: var(--navy); background: linear-gradient(180deg, #ffc65c, #ff9f3a); box-shadow: 0 14px 26px -14px #e07f1acc; font-size: 1.05rem; }
+.donate__next:hover { background: linear-gradient(180deg, #ffd074, #ffaa4d); }
+.donate__nav button:disabled { opacity: .6; cursor: progress; }
+.donate :is(button, a, summary):focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.donate__thanks { align-self: center; font-size: 1.15rem; line-height: 1.6; }
+.donate__thanks .donate__next { margin: 1.75rem 0 0; }
+
+/* Phones and tablets: the plant stands in the middle on a strip of soil, with the gift written on it in one line. */
+@media (max-width: 59.99rem) {
+  .donate__side {
+    --soil: 3.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto var(--soil);
+    justify-items: center;
+    overflow: hidden;
+    padding-bottom: 0;
+    text-align: center;
+    background: linear-gradient(#1a2256, #1a2256) bottom / 100% var(--soil) no-repeat, linear-gradient(170deg, #fff0d8, #ffdcb0);
+  }
+  .donate__side > p:not(.donate__sum) { max-width: 25rem; text-wrap: balance; }
+  .donate__plant { grid-area: 3 / 1; width: 11rem; margin: 1.75rem 0 -.7rem; }
+  .donate__sum { display: flex; align-items: baseline; gap: .6rem; margin: 0; color: #e3e5f4; }
+  .donate__sum strong { margin: 0; color: #ffc566; font-size: 1.5rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+}
+@media (min-width: 60rem) {
+  .donate__inner { grid-template-columns: 1fr 1.25fr; gap: clamp(2.5rem, 5vw, 5rem); }
+  .donate__side { display: flex; flex-direction: column; align-items: flex-start; align-self: start; padding: 3rem 3rem 2.25rem; border-radius: 9rem 1.75rem; }
+  .donate__side h1 { padding-left: 2rem; }
+  .donate__side > p:not(.donate__sum) { padding-left: 2rem; font-size: 1.1rem; }
+  .donate__plant { width: min(100%, 23rem); margin: 1rem auto 0; }
+  .donate__sum { align-self: center; font-size: 1.1rem; }
+  .donate__main { min-height: 38rem; padding-top: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .donate__step { animation: donate-step .45s cubic-bezier(.2, .7, .2, 1); }
+  .donate__next svg { transition: translate .25s; }
+  .donate__next:hover svg { translate: 4px 0; }
+}
+@keyframes donate-step { from { opacity: 0; translate: 18px 0; } }

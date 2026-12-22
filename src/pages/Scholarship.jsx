@@ -1,118 +1,106 @@
 // src/pages/Scholarship.jsx
-import React from "react";
-import { motion } from "framer-motion";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowRight } from "lucide-react";
+import { illustrations } from "../components/gallery";
+import { rupees } from "../components/gifts";
+import { replay, revealWords } from "../components/revealWords";
+import { scholarships } from "../components/scholarships";
+import "./Scholarship.css";
 
-// Import your images
-import img1 from "../assets/images/Sch 1.jpeg";
-import img2 from "../assets/images/Sch 2.jpeg";
-import img3 from "../assets/images/Sch 3.jpeg";
-import img4 from "../assets/images/Sch 4.jpeg";
+gsap.registerPlugin(ScrollTrigger);
 
-const scholarships = [
-  {
-    title: "Dr. A.P.J. Abdul Kalam Genius Scholarship",
-    target: "Up to PUC Students",
-    amount: "₹50,000",
-    color: "from-pink-100 to-pink-50",
-  },
-  {
-    title: "Vikram Sarabhai Excellence Scholarship",
-    target: "PUC and Degree Students",
-    amount: "₹75,000",
-    color: "from-indigo-100 to-indigo-50",
-  },
-  {
-    title: "C.V. Raman Visionary Scholarship",
-    target: "PG, Engineering, MBBS, and Other Students",
-    amount: "₹75,000",
-    color: "from-green-100 to-green-50",
-  },
-  {
-    title: "Chanakya The Brilliance Scholarship",
-    target: "Competitive Exam Attendees",
-    amount: "₹1,00,000",
-    color: "from-yellow-100 to-yellow-50",
-  },
+const desk = illustrations.find(({ name }) => name === "scholarship-desk");
+const fair = illustrations.find(({ name }) => name === "scholarship-fair");
+
+const levels = [
+  { id: "school", label: "School" },
+  { id: "puc", label: "PUC" },
+  { id: "degree", label: "Degree" },
+  { id: "higher", label: "PG, Engineering, MBBS or other" },
+  { id: "exam", label: "Competitive exams" },
 ];
 
-const Scholarship = () => {
+export default function Scholarship() {
+  const page = useRef(null);
+  const [level, setLevel] = useState("");
+  const matches = scholarships.filter(({ fits }) => fits.includes(level));
+
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia(page);
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const all = selector => gsap.utils.toArray(selector);
+      all("h1, .awards__mission h2").forEach(revealWords);
+      gsap.from(".awards__intro, .awards__finder", { opacity: 0, y: 26, duration: 1, delay: .4, stagger: .15, ease: "power3.out", clearProps: "all" });
+      // The doorways rise from the ground, one after another.
+      const across = window.innerWidth >= 1024 ? 4 : window.innerWidth >= 640 ? 2 : 1;
+      all(".awards__door").forEach((door, index) => {
+        gsap.from(door, {
+          clipPath: "inset(100% 0% 0% 0%)", duration: 1.2, delay: (index % across) * .13, ease: "power3.inOut", clearProps: "clipPath",
+          scrollTrigger: replay(door, "top 92%"),
+        });
+      });
+      all(".awards__photos img, .awards__mission p, .awards__mission a").forEach(part => {
+        gsap.from(part, {
+          opacity: 0, y: 40, duration: 1, ease: "power3.out", clearProps: "all",
+          scrollTrigger: replay(part, "top 88%"),
+        });
+      });
+    });
+    return () => media.revert();
+  }, []);
+
   return (
-    <div className="bg-gradient-to-b from-white via-gray-50 to-gray-100 min-h-screen py-12 px-4 sm:px-8 lg:px-20">
-      {/* Hero Section */}
-      <motion.div
-        className="text-center max-w-4xl mx-auto mb-12 sm:mb-16"
-        initial={{ opacity: 0, y: -30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-      >
-        <h1 className="text-3xl sm:text-5xl font-extrabold bg-gradient-to-r from-pink-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4">
-          Scholarship Opportunities for Students
-        </h1>
-        <p className="text-base sm:text-lg text-gray-700">
-          Explore exclusive scholarships designed to support students across Karnataka.
-        </p>
-      </motion.div>
+    <div ref={page} className="awards">
+      <header className="awards__head">
+        <h1>Scholarship Opportunities <em>for Students</em></h1>
+        <p className="awards__intro">Explore exclusive scholarships designed to support students across India.</p>
+      </header>
 
-      {/* Scholarship Cards */}
-      <div className="grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4 mb-16">
-        {scholarships.map((sch, idx) => (
-          <motion.div
-            key={idx}
-            className={`bg-gradient-to-br ${sch.color} p-6 sm:p-8 rounded-2xl shadow-lg hover:shadow-2xl flex flex-col justify-between w-full`}
-            whileHover={{ scale: 1.07, y: -6 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          >
-            <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">
-              {sch.target}
-            </h3>
-            <p className="text-sm sm:text-base text-gray-600 mb-4">
-              {sch.title}
-            </p>
-            <div className="text-xl sm:text-2xl font-bold text-indigo-700">
-              {sch.amount}
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      <section aria-label="Scholarships">
+        <fieldset className="awards__finder">
+          <legend>What are you studying?</legend>
+          <div>
+            {levels.map(({ id, label }) => (
+              <button key={id} type="button" aria-pressed={level === id} onClick={() => setLevel(level === id ? "" : id)}>{label}</button>
+            ))}
+          </div>
+          <p role="status">
+            {level && (matches.length > 1 ? `${matches.length} scholarships are for students like you.` : `The ${matches[0].title} is for students like you.`)}
+          </p>
+        </fieldset>
 
-      {/* Empowering Section */}
-      <motion.div
-        className="text-center max-w-3xl mx-auto mb-16"
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-      >
-        <h2 className="text-2xl sm:text-4xl font-bold text-green-700 mb-4">
-          Empowering Karnataka: Free Education for 10,000+ Lives
-        </h2>
-        <p className="text-base sm:text-lg text-gray-700">
-          We are on a mission to transform 10,000 lives across Karnataka by
-          providing{" "}
-          <span className="font-semibold">completely free skill-based education</span>{" "}
-          and <span className="font-semibold">digital learning</span>.
-        </p>
-      </motion.div>
-
-      {/* Bottom Image Slider */}
-      <div className="overflow-hidden relative w-full">
-        <motion.div
-          className="flex gap-6"
-          animate={{ x: ["0%", "-100%"] }}
-          transition={{ repeat: Infinity, duration: 15, ease: "linear" }}
-        >
-          {[img1, img2, img3, img4, img1, img2, img3, img4].map((img, idx) => (
-            <div key={idx} className="flex-shrink-0 w-64 sm:w-80 lg:w-96">
-              <img
-                src={img}
-                alt={`scholarship-img-${idx}`}
-                className="rounded-xl shadow-lg object-cover w-full h-48 sm:h-60 lg:h-72"
-              />
-            </div>
+        {/* Four doorways; the taller the door, the larger the award. */}
+        <ul className="awards__doors">
+          {scholarships.map(({ title, target, amount, fits }) => (
+            <li key={title} className="awards__door" data-match={level ? fits.includes(level) : undefined} style={{ "--size": amount / 100000 }}>
+              <p className="awards__amount">{rupees(amount)}</p>
+              <h2>{title}</h2>
+              <p>{target}</p>
+              <Link to="/contact" state={{ message: `I would like to know more about the ${title}.` }} aria-label={`Ask about the ${title}`}>
+                Ask about this <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
           ))}
-        </motion.div>
-      </div>
+        </ul>
+      </section>
+
+      <section className="awards__mission" aria-labelledby="awards-mission">
+        <div className="awards__photos">
+          <img src={desk.full} width="1024" height="1024" loading="lazy" alt={desk.text} />
+          <img src={fair.full} width="1024" height="1024" loading="lazy" alt={fair.text} />
+        </div>
+        <div>
+          <h2 id="awards-mission">Empowering India: <em>Free Education for 10,000+ Lives</em></h2>
+          <p>
+            We are on a mission to transform 10,000 lives across India by providing <strong>completely free
+            skill-based education</strong> and <strong>digital learning</strong>.
+          </p>
+          <Link to="/education">Explore education <ArrowRight size={18} aria-hidden="true" /></Link>
+        </div>
+      </section>
     </div>
   );
-};
-
-export default Scholarship;
+}

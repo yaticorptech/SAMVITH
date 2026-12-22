@@ -1,0 +1,29 @@
+/* Gallery: a wall of photos in their own shapes, every row meeting both edges. */
+.gallery {
+  --navy: #1b2358;
+  padding: clamp(.75rem, 2vw, 1.5rem) 1.25rem clamp(2.5rem, 5vw, 4.5rem);
+  min-height: 80vh;
+  background: linear-gradient(180deg, #fdf8f5, #fff3df 45%, #fffcf6);
+}
+.gallery__inner { max-width: 84rem; margin-inline: auto; }
+.gallery__head { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
+.gallery h1 { color: var(--navy); font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+
+.gallery__wall { position: relative; margin: 0; padding: 0; list-style: none; }
+.gallery__wall li { position: absolute; top: 0; left: 0; }
+.gallery__wall button { display: block; overflow: hidden; width: 100%; height: 100%; border-radius: .5rem; background: #f1e4d3; cursor: zoom-in; }
+.gallery__wall img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gallery :is(button):focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+
+.gallery__wall button:focus-visible { outline: 4px solid #ffc566; outline-offset: -4px; }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery__wall button { transition: clip-path .9s calc(var(--column) * .09s) cubic-bezier(.6, 0, .2, 1), opacity .5s calc(var(--column) * .09s); clip-path: inset(0 round .5rem); }
+  .gallery__wall img { transition: scale 1.3s cubic-bezier(.2, .7, .2, 1); }
+  .gallery__wall li:not([data-seen]) button { opacity: 0; clip-path: inset(100% 0 0 round .5rem); }
+  .gallery__wall li:not([data-seen]) img { scale: 1.25; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .gallery__wall button:hover img { scale: 1.06; }
+}

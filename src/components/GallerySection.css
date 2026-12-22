@@ -1,0 +1,95 @@
+/* Home gallery: two edge-to-edge rows of photos sliding past each other. */
+.reel {
+  overflow: clip;
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4.5rem);
+  background: linear-gradient(90deg, #fefce8, #fdf2f8); /* same tint as its neighbours */
+}
+.reel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; max-width: calc(76rem + 2.5rem); margin: 0 auto clamp(1.5rem, 3vw, 2.5rem); padding-inline: 1.25rem; }
+.reel h2 { color: #1b2358; font-size: clamp(2.1rem, 4.4vw, 3.6rem); font-weight: 800; line-height: 1.07; letter-spacing: -.03em; }
+.reel h2 em { color: #d9750f; font-style: normal; }
+.reel__head a { display: inline-flex; align-items: center; gap: .6rem; min-height: 52px; padding: .7rem 1.6rem; border-radius: 999px; color: #fff8ee; background: #1b2358; font-weight: 700; }
+.reel__head a:hover { background: #2b346d; }
+.reel__head a:focus-visible { outline: 3px solid #1b2358; outline-offset: 3px; }
+
+.reel__strip { --gap: clamp(.5rem, 1vw, .9rem); display: grid; gap: var(--gap); }
+.reel__row { display: flex; gap: var(--gap); width: max-content; height: max(9.5rem, 17vw); }
+.reel__row > span { overflow: hidden; flex: none; height: 100%; aspect-ratio: var(--ratio); border-radius: .5rem; background: #f1e4d3; }
+.reel__row img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.reel__more, .reel__dots { display: none; }
+
+/* Tablets and desktop: the rows can also be moved by hand (drag, swipe, sideways scroll). */
+@media (min-width: 40rem) {
+  .reel__strip { cursor: grab; -webkit-user-select: none; user-select: none; }
+  .reel__strip[data-dragging] { cursor: grabbing; }
+  .reel__row { touch-action: pan-y; } /* sideways swipes move the row; up and down still scrolls the page */
+  .reel__row img { -webkit-user-drag: none; }
+}
+
+/* ---------- Phones: a mosaic of six photos, then a swipe carousel of six more ----------
+   Sliding rows only ever show about two photos on a narrow screen. Here the first row's six
+   photos are laid out as one block: a wide lead photo, a tall and a wide one, then three
+   squares, the last of which counts the photos still to see. The second row becomes a carousel
+   you swipe sideways, with the next photo peeking in. Tapping either opens the gallery. */
+@media (max-width: 39.99rem) {
+  .reel__strip {
+    --gap: .5rem;
+    --cell: calc((100vw - 2.5rem - 5 * var(--gap)) / 6);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: var(--cell);
+    margin-inline: 1.25rem;
+  }
+  .reel__row { display: contents; }
+  .reel__row:nth-child(2) {
+    position: relative; /* so each photo's offset is measured from the carousel */
+    grid-column: 1 / -1;
+    grid-row: span 4;
+    display: flex;
+    gap: var(--gap);
+    width: auto;
+    height: auto;
+    margin: .4rem -1.25rem 0;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .reel__row:nth-child(2)::-webkit-scrollbar { display: none; }
+  .reel__row:nth-child(2) > span { flex: 0 0 78%; scroll-snap-align: start; }
+  .reel__row > span { position: relative; height: auto; aspect-ratio: auto; border-radius: .9rem; grid-area: span 2 / span 2; }
+  .reel__row > span:nth-child(1) { grid-area: span 3 / span 6; }
+  .reel__row > span:nth-child(2) { grid-area: span 3 / span 2; }
+  .reel__row > span:nth-child(3) { grid-area: span 3 / span 4; }
+  .reel__more {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: .15rem;
+    color: #fff8ee;
+    background: #1b2358d1;
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+  }
+  .reel__more small { display: block; color: #ffc566; font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+  .reel__dots { display: flex; justify-content: center; gap: .4rem; margin-top: 1rem; }
+  .reel__dots i { width: 6px; height: 6px; border-radius: 999px; background: #1b235838; }
+  .reel__dots i[data-on="true"] { width: 22px; background: #d9750f; }
+}
+@media (max-width: 39.99rem) and (prefers-reduced-motion: no-preference) {
+  .reel__dots i { transition: width .3s cubic-bezier(.2, .7, .2, 1), background-color .3s ease; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reel__head a { transition: background-color .2s; }
+  .reel__head svg { transition: translate .25s; }
+  .reel__head a:hover svg { translate: 4px 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .reel__row img { transition: scale .9s cubic-bezier(.2, .7, .2, 1); }
+  .reel__row > span:hover img { scale: 1.06; }
+}
