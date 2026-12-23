@@ -44,6 +44,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* Rounded itself: the browser lifts this shade onto its own layer above the moving photo,
+     where the card's corner clip is not applied, so its dark foot showed as square corners. */
+  border-radius: inherit;
   background: linear-gradient(180deg, #1a225600 32%, #1a2256b8 62%, #141b48f2 100%);
 }
 .programs__copy { display: grid; gap: .6rem; padding: 2rem 2rem 2.25rem; }

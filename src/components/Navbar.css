@@ -49,7 +49,6 @@
 }
 .site-nav__links > li > :is(:hover, [aria-current="page"], [data-active="true"])::after { transform: scaleX(1); }
 .site-nav__programs { position: relative; }
-.site-nav__programs button[aria-expanded="true"] svg { transform: rotate(180deg); }
 .site-nav__dropdown {
   position: absolute;
   top: 100%;
@@ -86,7 +85,7 @@
 .site-nav__toggle { display: none; width: 44px; border: 1px solid var(--nav-line); border-radius: 50%; }
 .site-nav :is(a, button):focus-visible { outline: 3px solid #a4472c; outline-offset: 3px; }
 /* Desktop-only parts; switched on in the desktop block below. */
-.site-nav__here, .site-nav__join, .site-nav__program-icon, .site-nav__program-text small, .site-nav__program-go { display: none; }
+.site-nav__join, .site-nav__program-icon, .site-nav__program-text small, .site-nav__program-go { display: none; }
 
 /* ---------- Phones and tablets: a full-screen night menu ----------
    The three bars cross into a close mark, and the menu opens as a circle of navy
@@ -150,9 +149,8 @@
     text-align: left;
   }
   .site-nav__links > li > :is(a, button)::after { content: none; }
-  .site-nav__links > li > :is(a, button) > svg:not(.site-nav__here) { width: 20px; height: 20px; margin-left: auto; color: #ffc566; }
+  .site-nav__links > li > :is(a, button) > svg { width: 20px; height: 20px; margin-left: auto; color: #ffc566; }
   .site-nav__links :is([aria-current="page"], [data-active="true"]) { color: #ffc566; }
-  :is([aria-current="page"], [data-active="true"]) > .site-nav__here { display: block; width: 20px; height: 20px; }
 
   /* Programmes open in place */
   .site-nav__dropdown {
@@ -194,7 +192,7 @@
     font-weight: 700;
     letter-spacing: 0;
   }
-  .site-nav__links > li.site-nav__volunteer > a > svg:not(.site-nav__here) { margin-left: 0; }
+  .site-nav__links > li.site-nav__volunteer > a > svg { margin-left: 0; }
   /* Social links close the menu, in place of the old floating pill */
   .site-nav__links > li.site-nav__social {
     display: flex;
@@ -248,12 +246,12 @@
 }
 @keyframes nav-sub { from { opacity: 0; translate: 0 -8px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .site-nav__links > li > :is(a, button)::after, .site-nav__programs button svg { transition: transform .18s ease; }
+  .site-nav__links > li > :is(a, button)::after { transition: transform .18s ease; }
   .site-nav__donate { transition: background-color .18s ease; }
 }
 
 /* ---------- Desktop: brand, a capsule of links, and the two actions ----------
-   The links sit in one inset capsule; the page you are on is the filled navy pill with a sprout.
+   The links sit in one inset capsule; the page you are on is the filled navy pill.
    The bar is flush with the page at the top, lifts onto a soft shadow once you scroll, and a
    gold hairline along its base tracks how far down the page you are. */
 @media (width >= 68rem) {
@@ -302,7 +300,6 @@
     color: #fff9ee;
     box-shadow: 0 8px 18px -10px #242642d9;
   }
-  :is([aria-current="page"], [data-active="true"]) > .site-nav__here { display: block; color: #ffc566; }
   .site-nav__volunteer, .site-nav__social { display: none; }
 
   /* Programs panel */

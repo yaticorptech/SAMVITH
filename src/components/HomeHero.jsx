@@ -162,7 +162,6 @@ export default function HomeHero() {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const reveal = gsap.timeline({ paused: true, defaults: { ease: "power3.out", duration: 1 } })
         .from(".flight-hero__sun g circle", { scale: 0, transformOrigin: "50% 50%", duration: 1.3, stagger: .12 }, 0)
-        .from(".flight-hero__wave path", { yPercent: 110, duration: 1.3, stagger: .14 }, .1)
         .from(".flight-hero__words", { autoAlpha: 0, y: 28, clipPath: "inset(0% 100% 0% 0%)", duration: 1.2 }, .3)
         .from(".flight-hero__tagline", { autoAlpha: 0, y: 18, duration: .9 }, .95)
         // The hands rise gently and close in to hold the name.
@@ -180,11 +179,21 @@ export default function HomeHero() {
         .fromTo(orbits.current, { reveal: 0 }, { reveal: 1, duration: 2, ease: "power2.inOut" }, 1.7)
         .from(".flight-hero__motes", { autoAlpha: 0, duration: 1.2 }, 2.6);
 
+      // The sea rises once and stays: it is the seam into the next section, so it must not rewind with
+      // the rest of the scene and leave a flat edge when you scroll back up to the foot of the hero.
+      const sea = gsap.from(".flight-hero__wave path", {
+        yPercent: 110, duration: 1.3, stagger: .14, delay: .1, ease: "power3.out", paused: true,
+      });
+
       // Start once the artwork is decoded, so nothing pops in half-loaded; never wait longer than 1.5s.
       let live = true;
       const images = [...section.current.querySelectorAll("img")].map(img => img.decode().catch(() => {}));
       const limit = new Promise(resolve => { setTimeout(resolve, 1500); });
-      Promise.race([Promise.all(images), limit]).then(() => { if (live) reveal.play(); });
+      Promise.race([Promise.all(images), limit]).then(() => {
+        if (!live) return;
+        sea.play();
+        reveal.play();
+      });
 
       // Scrolled away and back: the scene rewinds once the hero is out of sight above, and plays
       // again when about a third of it has come back into view.

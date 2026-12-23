@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { ArrowUpRight, ChevronDown, Compass, GraduationCap, Heart, Sprout } from "lucide-react";
+import { ArrowUpRight, Compass, GraduationCap, Heart } from "lucide-react";
 import logo from "../assets/images/samvith-header.png";
 import { socials } from "./socials";
 import "./Navbar.css";
@@ -13,8 +13,6 @@ const programs = [
   // { to: "/Scholarship", label: "Scholarships", note: "Support for students", Icon: Award },
 ];
 
-// Marks the page you are on, inside the desktop link capsule.
-const here = <Sprout className="site-nav__here" size={15} aria-hidden="true" />;
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -80,8 +78,8 @@ export default function Navbar() {
         </NavLink>
 
         <ul className="site-nav__links" id="main-navigation-links" data-open={menuOpen} data-lenis-prevent>
-          <li><NavLink ref={firstLink} end to="/" onClick={closeMenus}>{here}Home</NavLink></li>
-          <li><NavLink to="/about" onClick={closeMenus}>{here}About us</NavLink></li>
+          <li><NavLink ref={firstLink} end to="/" onClick={closeMenus}>Home</NavLink></li>
+          <li><NavLink to="/about" onClick={closeMenus}>About us</NavLink></li>
           <li className="site-nav__programs"
             onPointerEnter={event => {
               if (event.pointerType === "mouse" && window.matchMedia("(min-width: 68rem)").matches) {
@@ -95,7 +93,7 @@ export default function Navbar() {
             <button type="button" ref={programsButton} aria-expanded={Boolean(programsOpen)}
               aria-controls="main-programs" data-active={inPrograms}
               onClick={() => setProgramsOpen(current => current === "click" ? null : "click")}>
-              {here}What we do <ChevronDown size={15} aria-hidden="true" />
+              What we do
             </button>
             <ul id="main-programs" className="site-nav__dropdown" hidden={!programsOpen}>
               {programs.map(({ to, label, note, Icon }) => (
@@ -109,8 +107,8 @@ export default function Navbar() {
               ))}
             </ul>
           </li>
-          <li><NavLink to="/news-blogs" onClick={closeMenus}>{here}News &amp; blogs</NavLink></li>
-          <li><NavLink to="/contact" onClick={closeMenus}>{here}Contact us</NavLink></li>
+          <li><NavLink to="/news-blogs" onClick={closeMenus}>News &amp; blogs</NavLink></li>
+          <li><NavLink to="/contact" onClick={closeMenus}>Contact us</NavLink></li>
           <li className="site-nav__volunteer"><NavLink to="/Volunteer" onClick={closeMenus}>
             Volunteer <ArrowUpRight size={15} aria-hidden="true" />
           </NavLink></li>
