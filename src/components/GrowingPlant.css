@@ -1,0 +1,16 @@
+/* A plant that grows with its stage; GrowingPlant.jsx moves the stem, leaves and logo. */
+.plant { overflow: visible; }
+.plant__stem { fill: none; stroke: url(#plant-stem); stroke-width: 9; stroke-dasharray: 1 2; }
+.plant__coin { opacity: 0; }
+@media (max-width: 59.99rem) { .plant__logo image { transform: scale(1.3); } } /* the plant is small here */
+
+@media (prefers-reduced-motion: no-preference) {
+  .plant__coin { animation: plant-coin .65s cubic-bezier(.5, .05, .9, .6); }
+}
+@keyframes plant-coin {
+  0% { opacity: 0; transform: translateY(40px) scaleX(1); }
+  15% { opacity: 1; }
+  35% { transform: translateY(130px) scaleX(-.3); }
+  75% { transform: translateY(400px) scale(1); }
+  100% { opacity: 1; transform: translateY(511px) scale(.55); } /* tucked behind the mound */
+}

@@ -71,10 +71,10 @@ const FreeAICard = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-blue-900/30 to-blue-500/30 animate-gradient-slow pointer-events-none"></div>
         <div className="max-w-6xl mx-auto text-center relative z-10">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight">
-            Empowering Karnataka: Free Education for 10000+ Lives
+            Empowering India: Free Education for 10000+ Lives
           </h1>
           <p className="text-lg sm:text-xl opacity-90 leading-relaxed max-w-4xl mx-auto mb-8">
-            Transform <strong>10,000 lives</strong> across Karnataka with free
+            Transform <strong>10,000 lives</strong> across India with free
             skill-based education and digital learning supported by NGOs like JCI,
             Rotary, Rotaract, Lions Club, and more.
           </p>
@@ -103,7 +103,7 @@ const FreeAICard = () => {
               Who Can Register?
             </h2>
             <p className="text-gray-700 mb-6 leading-relaxed">
-              For <strong>each constituency in Karnataka</strong>, we are selecting{" "}
+              For <strong>each constituency in India</strong>, we are selecting{" "}
               <strong>40 individuals</strong> from diverse backgrounds to upskill
               and empower their communities.
             </p>
@@ -163,7 +163,7 @@ const FreeAICard = () => {
           Who Can Register?
         </h2>
         <p className="text-base sm:text-lg text-gray-600">
-          For each constituency in Karnataka,{" "}
+          For each constituency in India,{" "}
           <span className="font-semibold">40 individuals</span> will be selected.
         </p>
       </motion.div>

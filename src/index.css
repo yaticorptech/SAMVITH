@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide the page scrollbar; scrolling by wheel, touch and keyboard still works. */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 /* ✅ Custom pulse animation for modal */
 @keyframes pulse-soft {
   0%, 100% {

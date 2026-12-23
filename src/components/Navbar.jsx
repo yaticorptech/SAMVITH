@@ -1,179 +1,150 @@
-// src/components/Navbar.jsx
-import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
-import { Menu, X, ChevronDown } from "lucide-react";
-import LogoImg from "../assets/images/logo.png";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { ArrowUpRight, Compass, GraduationCap, Heart } from "lucide-react";
+import logo from "../assets/images/samvith-header.png";
+import { socials } from "./socials";
+import "./Navbar.css";
 
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+// `note` and `Icon` only show in the desktop panel; the phone menu lists the labels alone.
+const programs = [
+  { to: "/wedo", label: "Program overview", note: "Everything we do, in one place", Icon: Compass },
+  { to: "/education", label: "Education", note: "Learning and digital skills", Icon: GraduationCap },
+  // Hidden for now (bring back the Award icon import with it):
+  // { to: "/Scholarship", label: "Scholarships", note: "Support for students", Icon: Award },
+];
 
-  const linkClass = "hover:text-indigo-600 transition-colors duration-200";
-  const activeClass = "text-indigo-600 font-semibold";
+
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [programsOpen, setProgramsOpen] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const nav = useRef(null);
+  const menuButton = useRef(null);
+  const firstLink = useRef(null);
+  const programsButton = useRef(null);
+  const { pathname, key } = useLocation();
+  const inPrograms = programs.some(({ to }) => to.toLowerCase() === pathname.toLowerCase());
+
+  function closeMenus() {
+    setProgramsOpen(null);
+    setMenuOpen(false);
+  }
+
+  useEffect(closeMenus, [key]);
+
+  // The phone menu covers the screen, so the page behind it must not scroll.
+  useEffect(() => {
+    document.documentElement.classList.toggle("nav-open", menuOpen);
+    return () => document.documentElement.classList.remove("nav-open");
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 68rem)");
+    desktop.addEventListener("change", closeMenus);
+    function outside(event) {
+      if (!nav.current.contains(event.target)) closeMenus();
+    }
+    document.addEventListener("pointerdown", outside);
+    // The bar sits flush with the page at the top and lifts off it once you scroll.
+    const lift = () => setScrolled(window.scrollY > 8);
+    lift();
+    window.addEventListener("scroll", lift, { passive: true });
+    return () => {
+      desktop.removeEventListener("change", closeMenus);
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("scroll", lift);
+    };
+  }, []);
+
+  function escape(event) {
+    if (event.key !== "Escape") return;
+    if (programsOpen) {
+      setProgramsOpen(null);
+      programsButton.current.focus();
+    } else if (menuOpen) {
+      setMenuOpen(false);
+      menuButton.current.focus();
+    }
+  }
 
   return (
-    <nav className="bg-neutral-200 shadow-md sticky top-0 z-50">
-      <div className="mx-auto px-3 sm:px-6 lg:px-10">
-        <div className="flex items-center h-20 sm:h-24 md:h-28 lg:h-32">
-          {/* Logo */}
-          <div className="flex-shrink-0 py-2 sm:py-0">
-            <NavLink to="/">
-              <img
-                src={LogoImg}
-                alt="Samvith Logo"
-                className="h-20 sm:h-24 md:h-28 lg:h-32 xl:h-36 w-auto object-contain"
-              />
-            </NavLink>
-          </div>
+    <nav className="site-nav" aria-label="Main navigation" ref={nav} data-scrolled={scrolled}
+      onKeyDown={escape} onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) closeMenus();
+      }}>
+      <div className="site-nav__inner">
+        <NavLink className="site-nav__brand" to="/" aria-label="Samvith Foundation home" onClick={closeMenus}>
+          <img src={logo} width="400" height="154" alt="Samvith Foundation" />
+        </NavLink>
 
-          {/* Desktop Menu (lg and above) */}
-          <ul className="hidden lg:flex space-x-6 text-base xl:text-lg font-medium text-gray-800 mx-auto">
-            <li>
-              <NavLink to="/" className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-                Home
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/about" className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-                About Us
-              </NavLink>
-            </li>
-            <li className="relative group">
-              <button className="flex items-center gap-1 hover:text-indigo-600">
-                What We Do <ChevronDown size={16} />
-              </button>
-              <ul className="absolute left-0 mt-2 w-56 bg-white shadow-lg rounded-lg opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transform translate-y-2 transition-all duration-300 invisible group-hover:visible text-sm">
-                <li><NavLink to="/education" className="block px-4 py-2 hover:bg-gray-100">Education</NavLink></li>
-                {/* <li><NavLink to="/women-empowerment" className="block px-4 py-2 hover:bg-gray-100">Women Empowerment</NavLink></li>
-                <li><NavLink to="/agriculture" className="block px-4 py-2 hover:bg-gray-100">Agriculture</NavLink></li> */}
-                <li><NavLink to="/Scholarship" className="block px-4 py-2 hover:bg-gray-100">Scholarship</NavLink></li>
-                {/* <li><NavLink to="/FreeAICard" className="block px-4 py-2 hover:bg-gray-100">Free AI Card</NavLink></li> */}
-              </ul>
-            </li>
-            {/* <li>
-              <NavLink to="/trustee" className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-                Trustees
-              </NavLink>
-            </li> */}
-            {/* ✅ New Section Added */}
-            <li>
-              <NavLink to="/news-blogs" className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-                News & Blogs
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/contact" className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-                Contact Us
-              </NavLink>
-            </li>
-          </ul>
-
-          {/* Desktop Buttons (lg and above) */}
-          <div className="hidden lg:flex space-x-3 ml-6">
-            <NavLink
-              to="/donate-now"
-              className="px-3 py-2 rounded-lg text-white text-sm xl:text-base font-semibold bg-gradient-to-r from-yellow-500 to-orange-600 hover:opacity-90"
-            >
-              Donate Now
-            </NavLink>
-            <NavLink
-              to="/volunteer"
-              className="px-3 py-2 rounded-lg text-white text-sm xl:text-base font-semibold bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-90"
-            >
-              Volunteer
-            </NavLink>
-          </div>
-
-          {/* Mobile Toggle (up to lg) */}
-          <div className="lg:hidden ml-auto">
-            <button onClick={() => setIsOpen(!isOpen)} className="text-black focus:outline-none">
-              {isOpen ? <X size={28} /> : <Menu size={28} />}
+        <ul className="site-nav__links" id="main-navigation-links" data-open={menuOpen} data-lenis-prevent>
+          <li><NavLink ref={firstLink} end to="/" onClick={closeMenus}>Home</NavLink></li>
+          <li><NavLink to="/about" onClick={closeMenus}>About us</NavLink></li>
+          <li className="site-nav__programs"
+            onPointerEnter={event => {
+              if (event.pointerType === "mouse" && window.matchMedia("(min-width: 68rem)").matches) {
+                setProgramsOpen(current => current || "hover");
+              }
+            }}
+            onPointerLeave={() => setProgramsOpen(current => current === "hover" ? null : current)}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setProgramsOpen(null);
+            }}>
+            <button type="button" ref={programsButton} aria-expanded={Boolean(programsOpen)}
+              aria-controls="main-programs" data-active={inPrograms}
+              onClick={() => setProgramsOpen(current => current === "click" ? null : "click")}>
+              What we do
             </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Menu (up to lg) */}
-      <div
-        className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-          isOpen ? "max-h-screen opacity-100 mt-2" : "max-h-0 opacity-0"
-        }`}
-      >
-        <ul className="space-y-3 bg-neutral-200 rounded-b-lg p-3 text-gray-800 text-base shadow-md">
-          <li>
-            <NavLink to="/" onClick={() => setIsOpen(false)} className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-              Home
-            </NavLink>
+            <ul id="main-programs" className="site-nav__dropdown" hidden={!programsOpen}>
+              {programs.map(({ to, label, note, Icon }) => (
+                <li key={to}>
+                  <NavLink to={to} onClick={closeMenus}>
+                    <span className="site-nav__program-icon"><Icon size={18} aria-hidden="true" /></span>
+                    <span className="site-nav__program-text">{label}<small>{note}</small></span>
+                    <ArrowUpRight className="site-nav__program-go" size={16} aria-hidden="true" />
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           </li>
-          <li>
-            <NavLink to="/about" onClick={() => setIsOpen(false)} className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-              About Us
-            </NavLink>
-          </li>
-
-          {/* Mobile Dropdown */}
-          <li>
-            <button
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="flex items-center justify-between w-full hover:text-indigo-600"
-            >
-              What We Do{" "}
-              <ChevronDown
-                size={16}
-                className={`transform transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-            {dropdownOpen && (
-              <ul className="mt-2 ml-3 space-y-1 text-sm">
-                <li><NavLink to="/education" onClick={() => setIsOpen(false)} className={linkClass}>Education</NavLink></li>
-                <li><NavLink to="/women-empowerment" onClick={() => setIsOpen(false)} className={linkClass}>Women Empowerment</NavLink></li>
-                <li><NavLink to="/agriculture" onClick={() => setIsOpen(false)} className={linkClass}>Agriculture</NavLink></li>
-                <li><NavLink to="/Scholarship" onClick={() => setIsOpen(false)} className={linkClass}>Scholarship</NavLink></li>
-                <li><NavLink to="/FreeAICard" onClick={() => setIsOpen(false)} className={linkClass}>Free AI Card</NavLink></li>
-              </ul>
-            )}
-          </li>
-
-          <li>
-            <NavLink to="/trustee" onClick={() => setIsOpen(false)} className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-              Trust
-            </NavLink>
-          </li>
-          {/* ✅ Mobile News & Blogs */}
-          <li>
-            <NavLink to="/news-blogs" onClick={() => setIsOpen(false)} className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-              News & Blogs
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/contact" onClick={() => setIsOpen(false)} className={({ isActive }) => (isActive ? activeClass : linkClass)}>
-              Contact Us
-            </NavLink>
-          </li>
-
-          {/* Mobile Buttons */}
-          <li>
-            <NavLink
-              to="/donate-now"
-              onClick={() => setIsOpen(false)}
-              className="block w-full text-center px-3 py-2 rounded-lg text-white font-semibold bg-gradient-to-r from-yellow-500 to-orange-600 hover:opacity-90"
-            >
-              Donate Now
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/volunteer"
-              onClick={() => setIsOpen(false)}
-              className="block w-full text-center px-3 py-2 rounded-lg text-white font-semibold bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-90"
-            >
-              Volunteer
-            </NavLink>
+          <li><NavLink to="/news-blogs" onClick={closeMenus}>News &amp; blogs</NavLink></li>
+          <li><NavLink to="/contact" onClick={closeMenus}>Contact us</NavLink></li>
+          <li className="site-nav__volunteer"><NavLink to="/Volunteer" onClick={closeMenus}>
+            Volunteer <ArrowUpRight size={15} aria-hidden="true" />
+          </NavLink></li>
+          {/* Phones: the social links are here too, as well as in the floating dock. */}
+          <li className="site-nav__social">
+            <span>Follow us</span>
+            <div>
+              {socials.map(({ href, label, Icon }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                  <Icon aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </li>
         </ul>
+
+        <div className="site-nav__actions">
+          {/* Desktop only: on phones Volunteer lives in the menu list above. */}
+          <NavLink to="/Volunteer" className="site-nav__join" onClick={closeMenus}>
+            Volunteer <ArrowUpRight size={15} aria-hidden="true" />
+          </NavLink>
+          <NavLink to="/donate-now" className="site-nav__donate" onClick={closeMenus}>
+            <Heart size={16} aria-hidden="true" /> Donate
+          </NavLink>
+          <button type="button" className="site-nav__toggle" ref={menuButton}
+            aria-expanded={menuOpen} aria-controls="main-navigation-links"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            onClick={event => {
+              setMenuOpen(!menuOpen);
+              setProgramsOpen(null);
+              if (!menuOpen && event.detail === 0) requestAnimationFrame(() => firstLink.current?.focus());
+            }}>
+            <span className="site-nav__bars" aria-hidden="true"><i /><i /><i /></span>
+          </button>
+        </div>
       </div>
     </nav>
   );
-};
-
-export default Navbar;
+}

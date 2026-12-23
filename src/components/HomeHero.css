@@ -1,0 +1,262 @@
+/* Home hero: layered sprout, book and India map artwork on the right, live copy on the left.
+   Everything is drawn on a 2000 x 1029 artboard; --u is one artboard pixel, so the
+   artwork and the wave stay locked together at every width. */
+.flight-hero {
+  --nav-h: calc(4.25rem + 1px);
+  --u: calc(100vw / 1040);
+  --navy: #1b2358;
+  --slate: #2f3558;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--navy);
+  background: linear-gradient(100deg, #fdf8f5 0%, #fbf8f7 45%, #f0edf2 100%);
+}
+@media (min-width: 68rem) { .flight-hero { --nav-h: calc(5rem + 1px); } }
+
+/* ---------- Artwork ---------- */
+.flight-hero__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.flight-hero__art > * { position: absolute; display: block; max-width: none; height: auto; }
+.flight-hero__sun { top: 0; left: 0; width: calc(500 * var(--u)); overflow: visible; }
+.flight-hero__scene { right: 0; bottom: 0; width: calc(1134 * var(--u)); aspect-ratio: 1134 / 1029; }
+.flight-hero__scene > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.flight-hero__scene > .flight-hero__book { inset: 54.42% auto auto 5.29%; width: 86.42%; height: auto; }
+.flight-hero__scene > .flight-hero__sprout { inset: 27.21% auto auto 30.42%; width: 31.75%; height: auto; aspect-ratio: 360 / 420; transform-origin: 51.1% 97.6%; }
+.flight-hero__sprout img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.flight-hero__scene > .flight-hero__glow {
+  inset: 38% auto auto 22%;
+  width: 50%;
+  height: 36%;
+  background: radial-gradient(closest-side, #ffcf7ab3, #ffd99a59 50%, #ffe2b000);
+}
+.flight-hero__motes circle { fill: #ffb93b; opacity: 0; }
+.flight-hero__wave { right: -1px; bottom: -1px; width: calc(2000 * var(--u) + 2px); overflow: visible; }
+
+/* ---------- Copy ---------- */
+.flight-hero__copy {
+  padding: 2.25rem 1.25rem calc(975 * var(--u));
+  text-align: center;
+}
+/* The logo image carries its own ruled tagline; crop that band off and set the tagline live below. */
+.flight-hero__logo { --wrist: 75.5%; position: relative; width: min(88%, 30rem); margin-inline: auto; }
+.flight-hero__words { display: block; aspect-ratio: 1500 / 445; overflow: hidden; }
+@media (max-width: 38rem) {
+  .flight-hero__logo { --wrist: 65.2%; }
+  .flight-hero__words { aspect-ratio: 750 / 236; }
+}
+/* Each hand is a full-size layer over the words and turns at its own wrist. */
+.flight-hero__hand { position: absolute; top: 0; left: 0; display: block; width: 100%; pointer-events: none; }
+.flight-hero__hand--left { --turn: -1; transform-origin: 17.7% var(--wrist); }
+.flight-hero__hand--right { --turn: 1; transform-origin: 82.3% var(--wrist); }
+.flight-hero__logo img { display: block; width: 100%; height: auto; }
+.flight-hero__tagline {
+  margin-top: .8rem;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  text-align: center;
+}
+.flight-hero__lead {
+  display: block;
+  color: var(--slate);
+  font-size: clamp(.68rem, 3vw, .85rem);
+  font-weight: 700;
+  letter-spacing: .26em;
+  text-indent: .26em;
+  text-transform: uppercase;
+}
+.flight-hero__typed {
+  display: block;
+  margin-top: .3rem;
+  padding-bottom: .32em;
+  color: var(--navy);
+  font-size: clamp(1.15rem, 5.6vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  transition: opacity .25s ease;
+}
+.flight-hero__typed[data-leaving="true"] { opacity: 0; transition-duration: .7s; }
+.flight-hero__typed > span { display: inline-block; white-space: nowrap; }
+.flight-hero__typed i { font-style: normal; }
+.flight-hero__typed i[data-on="false"] { visibility: hidden; }
+.flight-hero__accent { position: relative; color: #e9730f; }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .flight-hero__accent {
+    background: linear-gradient(95deg, #f6a02a 0%, #e8620c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+/* Brush stroke under the highlight: draws once the line is fully typed. */
+.flight-hero__accent svg {
+  position: absolute;
+  left: -2%;
+  bottom: -.3em;
+  width: 104%;
+  height: .4em;
+  overflow: visible;
+  /* Wiped in from the left. (A dash offset misreads the stretched path's length on wide screens and leaves a stub showing.) */
+  clip-path: inset(-100% 105% -100% -5%);
+  transition: clip-path .25s ease;
+}
+.flight-hero__accent path {
+  fill: none;
+  stroke: #f59a23;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.flight-hero__accent[data-done="true"] svg { clip-path: inset(-100% -5% -100% -5%); transition: clip-path .8s cubic-bezier(.6, 0, .2, 1) .15s; }
+.flight-hero__caret { position: relative; display: inline-block; width: 0; height: 1em; }
+.flight-hero__caret::after {
+  content: "";
+  position: absolute;
+  left: .05em;
+  bottom: -.14em;
+  width: max(2px, .07em);
+  height: 1.05em;
+  border-radius: 2px;
+  background: #f08a24;
+  animation: flight-caret 1s steps(1) infinite;
+}
+.flight-hero__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .7rem;
+  margin-top: 1.5rem;
+}
+.flight-hero__actions a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  min-height: 48px;
+  padding: .7rem 1.2rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--navy);
+  color: var(--navy);
+  font-weight: 700;
+  font-size: .95rem;
+  white-space: nowrap;
+}
+.flight-hero__actions a:first-child {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffc65c 0%, #ff9226 100%) border-box;
+  box-shadow: 0 12px 24px -10px #f08a2499;
+}
+.flight-hero__actions a:first-child:hover { background: linear-gradient(180deg, #ffd074 0%, #ff9f3d 100%) border-box; }
+.flight-hero__actions a:last-child { background: #ffffff59; }
+.flight-hero__actions a:last-child:hover { background: var(--navy); color: #fff8ea; }
+.flight-hero a:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; }
+
+/* ---------- Tablets ---------- */
+@media (min-width: 40rem) {
+  .flight-hero { --u: calc(100vw / 1300); }
+}
+
+/* ---------- Phones and tablets: artwork on top, copy beneath, one full screen ----------
+   The art layers join the hero's grid: the scene takes the flexible first row and
+   scales to whatever height the screen leaves above the copy. */
+@media not all and (min-width: 64rem) and (min-aspect-ratio: 1/1) {
+  .flight-hero {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1fr);
+    min-height: calc(100vh - var(--nav-h));
+    min-height: calc(100svh - var(--nav-h));
+  }
+  .flight-hero__art { display: contents; }
+  .flight-hero__art > * { z-index: -1; }
+  .flight-hero__scene {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    /* The drawing only fills the middle ~77% of its artboard: overhang the row and
+       sink the empty base so the book rests right above the logo; spare room goes to the sky. */
+    place-self: end center;
+    translate: 0 10%;
+    width: auto;
+    height: 126%;
+    min-height: min(56vw, 14rem);
+    max-height: min(116vw, 40rem);
+  }
+  /* Narrow screens only see about half of the wave. Show its calm middle, not the far-right
+     end where it climbs steeply: slide the drawing right so the low point sits mid-screen. */
+  .flight-hero__wave { right: calc(-420 * var(--u)); }
+  .flight-hero__copy {
+    grid-area: 2 / 1;
+    padding: .25rem 1.25rem calc(140 * var(--u));
+  }
+  .flight-hero__logo { width: min(80%, 30rem); }
+}
+
+/* Tablets see more of the wave, so it needs less of a slide to centre the low point. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .flight-hero__wave { right: calc(-250 * var(--u)); }
+}
+
+/* ---------- Desktop: the full artboard ---------- */
+@media (min-width: 64rem) and (min-aspect-ratio: 1/1) {
+  .flight-hero {
+    --u: calc(100vw / 2000);
+    display: flex;
+    align-items: center;
+    min-height: max(calc(960 * var(--u)), calc(100svh - var(--nav-h)));
+  }
+  .flight-hero__copy {
+    width: calc(745 * var(--u));
+    margin-left: calc(208 * var(--u));
+    padding: 1.5rem 0 calc(90 * var(--u));
+    text-align: left;
+  }
+  .flight-hero__logo { width: 100%; }
+  .flight-hero__tagline { margin-top: calc(22 * var(--u)); }
+  .flight-hero__lead { font-size: max(.72rem, calc(19 * var(--u))); }
+  .flight-hero__typed { margin-top: calc(8 * var(--u)); font-size: max(1.3rem, calc(46 * var(--u))); }
+  .flight-hero__actions { justify-content: flex-start; flex-wrap: nowrap; gap: calc(24 * var(--u)); margin-top: calc(32 * var(--u)); }
+  .flight-hero__actions a {
+    min-height: max(46px, calc(73 * var(--u)));
+    padding: 0 calc(35 * var(--u));
+    font-size: max(.9rem, calc(23 * var(--u)));
+  }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.flight-hero) { scroll-behavior: smooth; }
+
+  .flight-hero__sprout { animation: flight-sway 7s ease-in-out 3.5s infinite alternate; }
+
+  /* On a loop: the hands ease open a little and close back around the name, like a slow breath. */
+  .flight-hero__hand { animation: flight-hands 4s ease-in-out 2.6s infinite; }
+
+  .flight-hero__motes circle { animation: flight-mote 6.5s ease-out infinite; }
+
+  .flight-hero__actions a { transition: color .2s, background-color .2s, translate .2s; }
+  .flight-hero__actions a:hover { translate: 0 -2px; }
+  .flight-hero__actions svg { transition: transform .25s; }
+  .flight-hero__actions a:first-child:hover svg { transform: translateX(4px); }
+  .flight-hero__actions a:last-child:hover svg { transform: translateY(3px); }
+}
+
+@keyframes flight-caret {
+  0% { opacity: 1; }
+  55%, 100% { opacity: 0; }
+}
+@keyframes flight-hands {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  50% { rotate: calc(var(--turn) * 9deg); translate: 0 1.5%; }
+}
+@keyframes flight-sway { from { rotate: 0deg; } to { rotate: 1.6deg; } }
+@keyframes flight-mote {
+  0% { opacity: 0; translate: 0 0; }
+  25% { opacity: .9; }
+  100% { opacity: 0; translate: 14px -230px; }
+}

@@ -1,0 +1,271 @@
+/* Site footer — "daybreak paper": the navbar's warm cream surface, carrying the
+   home hero's coral bloom, orbit rings and tri-colour horizon line. Light, so
+   partner logos sit on it in their original colours. */
+.site-foot {
+  --pad: clamp(1.25rem, 6vw, 6rem);
+  --paper: #fffcf6;
+  --ink: #242642;
+  --body: #4b4d70;
+  --muted: #5f6187;
+  --coral: #b85d40;
+  --coral-deep: #9d422b;
+  --peach: #ffb18a;
+  --gold: #e8cb94;
+  --lavender: #aaa7e9;
+  --line: #e3ded8;
+  --ring: #24264233;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(200deg, var(--paper) 0%, #faf4ea 52%, #f3eadc 100%);
+}
+@media (min-width: 768px) { .site-foot { --pad: clamp(4.25rem, 6vw, 6rem); } }
+
+/* ---------- Sky ---------- */
+.site-foot__sky,
+.site-foot__sky::before,
+.site-foot__sky::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.site-foot__sky {
+  z-index: -1;
+  overflow: hidden;
+  --bloom-x: 76%;
+  --bloom-y: 112%;
+  background:
+    radial-gradient(ellipse 38% 46% at var(--bloom-x) var(--bloom-y), #ffb18a66 0%, transparent 70%),
+    radial-gradient(ellipse 64% 96% at var(--bloom-x) var(--bloom-y), #aaa7e94d 0%, #aaa7e91f 44%, transparent 76%);
+}
+.site-foot__sky::before {
+  content: "";
+  background-image: radial-gradient(circle, #24264233 .8px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 60% 90% at 12% 18%, #000b, transparent 78%);
+}
+.site-foot__sky::after {
+  content: "";
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #e58966 0 33.3%, var(--gold) 33.3% 66.6%, var(--lavender) 66.6%);
+}
+.site-foot__sky i {
+  position: absolute;
+  left: var(--bloom-x);
+  top: var(--bloom-y);
+  width: max(58rem, 88vw);
+  aspect-ratio: 5 / 1.6;
+  border: 1px solid #2426421a;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-9deg);
+}
+.site-foot__sky i:nth-child(2) {
+  width: max(70rem, 108vw);
+  border-style: dashed;
+  border-color: #b85d4033;
+  transform: translate(-50%, -50%) rotate(8deg);
+}
+
+/* ---------- Layout ---------- */
+.site-foot__inner {
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: clamp(3rem, 6vw, 4.75rem) var(--pad) 1.5rem;
+}
+.site-foot__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+/* ---------- Brand ---------- */
+.site-foot__logo { display: block; width: min(100%, 17rem); border-radius: .5rem; }
+.site-foot__logo img { display: block; width: 100%; height: auto; }
+.site-foot__actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
+.site-foot__actions a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+  min-height: 46px;
+  padding: .65rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--ring);
+  color: var(--ink);
+  font-weight: 650;
+  font-size: .94rem;
+}
+.site-foot__actions a:first-child {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff9ee;
+  box-shadow: 0 12px 28px -14px #24264299;
+}
+.site-foot__actions a:first-child svg { color: var(--peach); }
+.site-foot__actions a:first-child:hover { background: #414366; border-color: #414366; }
+.site-foot__actions a:last-child:hover { background: #2426420d; border-color: #24264266; }
+
+/* ---------- Link columns ---------- */
+.site-foot__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.site-foot__heading {
+  margin-bottom: .6rem;
+  color: var(--coral-deep);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.site-foot__list a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 40px;
+  color: var(--body);
+  font-size: .98rem;
+  overflow-wrap: anywhere;
+}
+.site-foot__list a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 .45rem;
+  height: 1px;
+  background: var(--coral);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.site-foot__list a:hover { color: var(--ink); }
+.site-foot__list a:hover::after { transform: scaleX(1); }
+.site-foot__list svg { flex-shrink: 0; color: var(--coral); }
+
+/* ---------- Contact ---------- */
+.site-foot__social { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.site-foot__social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ring);
+  border-radius: 50%;
+  color: var(--ink);
+  background: #ffffff8c;
+}
+.site-foot__social a:hover { background: var(--ink); border-color: var(--ink); color: #fff9ee; }
+
+/* ---------- Base bar ---------- */
+.site-foot__base {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .875rem;
+}
+.site-foot__base p span { white-space: nowrap; }
+.site-foot__dev { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; border-radius: .4rem; font-size: .6875rem; }
+.site-foot__dev-mark { display: inline-flex; align-items: center; }
+/* YatiCorp's logo as supplied, in its own colours. */
+.site-foot__dev-mark img { display: block; width: auto; height: 10px; }
+.site-foot__dev:hover > span:first-child { color: var(--ink); }
+
+.site-foot :is(a, button):focus-visible { outline: 3px solid #a4472c; outline-offset: 4px; }
+
+/* ---------- Phones: centred ---------- */
+@media (max-width: 47.99rem) {
+  /* One centred column on phones. */
+  .site-foot__top { text-align: center; }
+  .site-foot__logo { margin-inline: auto; }
+  .site-foot__actions, .site-foot__social { justify-content: center; }
+  .site-foot__base { align-items: center; gap: .5rem; margin-top: 1.25rem; padding-top: 1rem; text-align: center; }
+  .site-foot__base p span { display: block; } /* "All rights reserved." on its own line */
+
+  /* Kept short: both link lists run together as a few centred lines, with their headings left to screen readers. */
+  .site-foot__inner { padding-top: 2.25rem; }
+  .site-foot__top { gap: 1.25rem; }
+  .site-foot__actions { margin-top: 1.1rem; }
+  .site-foot__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.4rem; }
+  .site-foot__links :is(nav, ul) { display: contents; }
+  .site-foot__heading { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-foot__contact .site-foot__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.4rem; }
+  .site-foot__social { margin-top: .75rem; }
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 48rem) {
+  .site-foot__top { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+  .site-foot__brand { grid-column: 1 / -1; }
+  .site-foot__base { flex-direction: row; align-items: center; justify-content: space-between; gap: 1.5rem; }
+}
+
+/* ---------- Desktop: brand left, links centre, contact right ---------- */
+@media (min-width: 64rem) {
+  .site-foot__top {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1.3fr);
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+  }
+  .site-foot__brand { grid-column: auto; }
+  .site-foot__logo { width: min(100%, 19rem); }
+  .site-foot__links, .site-foot__contact { padding-top: .75rem; }
+  .site-foot__contact { justify-self: end; }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .site-foot__sky i { animation: foot-orbit 30s ease-in-out infinite alternate; }
+  .site-foot__sky i:nth-child(2) { animation-duration: 38s; animation-direction: alternate-reverse; }
+
+  /* The horizon line flows: its three colours drift slowly to the right in an endless ribbon.
+     Twice the footer's width with the pattern repeated, so sliding it by half loops without a seam. */
+  .site-foot__sky::after {
+    right: auto;
+    width: 200%;
+    background: linear-gradient(90deg, #e58966 0 28%, var(--gold) 33.3% 61.3%, var(--lavender) 66.6% 94.6%, #e58966 100%) 0 0 / 50% 100% repeat-x;
+    animation: foot-flow 9s linear infinite;
+    will-change: transform;
+  }
+
+  .site-foot__list a { transition: color .18s ease; }
+  .site-foot__list a::after { transition: transform .22s var(--ease); }
+  .site-foot__actions a,
+  .site-foot__social a { transition: background .2s, border-color .2s, color .2s, transform .2s var(--ease); }
+  .site-foot__actions a:hover, .site-foot__social a:hover { transform: translateY(-2px); }
+  .site-foot__dev > span:first-child { transition: color .18s ease; }
+  .foot-top { transition: opacity .25s ease, translate .25s cubic-bezier(.2, .7, .2, 1), visibility .25s, background-color .2s; }
+}
+
+/* ---------- Floating back-to-top: appears when the footer is on screen ---------- */
+.foot-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #242642;
+  color: #fff9ee;
+  box-shadow: 0 10px 24px -10px #242642b3;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 10px;
+}
+.foot-top[data-show="true"] { opacity: 1; visibility: visible; translate: 0 0; }
+.foot-top:hover { background: #414366; }
+.foot-top[data-show="true"]:hover { translate: 0 -2px; }
+.foot-top:focus-visible { outline: 3px solid #a4472c; outline-offset: 3px; }
+@media (min-width: 48rem) { .foot-top { right: 1.5rem; bottom: 1.5rem; } }
+
+@keyframes foot-flow { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes foot-orbit {
+  from { rotate: -2deg; }
+  to { rotate: 2.5deg; }
+}

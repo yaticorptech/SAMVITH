@@ -64,7 +64,7 @@ const Trustee = () => {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true }}
+        viewport={{ once: false }}
         className="flex flex-col lg:flex-row justify-center items-center gap-12"
       >
         {trustees.map((trustee, index) => (

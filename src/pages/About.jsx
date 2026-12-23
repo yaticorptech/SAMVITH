@@ -1,209 +1,153 @@
-// src/pages/AboutPage.jsx
-import React from "react";
-import { motion } from "framer-motion";
-import handshakeImage from "../assets/images/ab1.png";
-import handshakeImage2 from "../assets/images/ab2.png";
+// src/pages/About.jsx
+import { useLayoutEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowRight } from "lucide-react";
+import { replay, revealWords } from "../components/revealWords";
+import booksImage from "../assets/images/about/books.webp";
+import givingImage from "../assets/images/about/giving.webp";
+import studentsImage from "../assets/images/about/students.webp";
+import "./About.css";
 
-const textVariant = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i = 1) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.2, duration: 0.7, ease: "easeOut" },
-  }),
-};
+gsap.registerPlugin(ScrollTrigger);
 
-const AboutPage = () => {
+const mission = [
+  {
+    title: "Empower Young Minds",
+    text: <>Provide affordable, lifetime access to cutting-edge AI and skill-based learning through our U-Skill AI Card, available at just <strong>₹499</strong>.</>,
+  },
+  {
+    title: "Bridge Education Gaps",
+    text: "Make quality training in English, regional languages, and technology accessible to underprivileged students so they can transform their dreams into skills and sustainable livelihoods.",
+  },
+  // Not live yet:
+  // Champion Women Empowerment: Support women to upskill, gain digital literacy, and pursue entrepreneurial or income-generating activities.
+  // Strengthen Agriculture Communities: Introduce farmers and rural youth to AI-driven tools and modern agricultural practices, improving productivity and resilience.
+  {
+    title: "Build Awareness",
+    text: "Run community awareness programs on education, skill development, and empowerment so that technology becomes an enabler, not a barrier.",
+  },
+];
+
+const VISION = "To create a future where every individual—especially children, women, and farmers—can access quality learning, technology, and opportunities, regardless of their financial or social background.";
+
+const change = [
+  "In today’s rapidly evolving world, education must go beyond textbooks and rote learning. While premier boards such as ICSE are progressively integrating Artificial Intelligence (AI), government schools still lag behind, especially in skill-based education.",
+  "Our vision is to bridge this gap by introducing AI-driven, skill-based learning modules in government schools. Leveraging AI tools for personalised learning, real-time assessment, and hands-on development, we can transform classrooms into innovation hubs.",
+  "When every child—regardless of their background—has access to modern, AI-enabled education, we unlock a generation of confident, future-ready citizens who can contribute meaningfully to society and the economy.",
+];
+
+export default function About() {
+  const page = useRef(null);
+
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia(page);
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const all = selector => gsap.utils.toArray(selector);
+      all("h1, h2").forEach(revealWords);
+
+      gsap.timeline({ defaults: { duration: 1.2, ease: "power3.out" } })
+        .from(".about__sun", { scale: .3, autoAlpha: 0, duration: 1.5 }, .1)
+        .from(".about__books", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4, ease: "power3.inOut", clearProps: "clipPath" }, 0)
+        .from(".about__intro > p", { y: 28, autoAlpha: 0 }, .5);
+
+      // The vine grows down the page with the reader; each leaf opens as it gets there.
+      gsap.from(".about__vine", {
+        scaleY: 0, ease: "none",
+        scrollTrigger: { trigger: ".about__aims", start: "top 65%", end: "bottom 65%", scrub: .5 },
+      });
+      all(".about__aim").forEach(aim => {
+        const find = gsap.utils.selector(aim);
+        gsap.timeline({ scrollTrigger: replay(aim, "top 65%") })
+          .from(find(".about__leaf path"), { scale: 0, transformOrigin: "0% 100%", duration: .9, ease: "back.out(1.4)" }, 0)
+          .from(find("h3, p"), { y: 26, autoAlpha: 0, duration: .8, stagger: .1, ease: "power3.out" }, .15);
+      });
+
+      gsap.from(".about__statement span", {
+        opacity: .22, stagger: .1, ease: "none",
+        scrollTrigger: { trigger: ".about__statement", start: "top 82%", end: "bottom 50%", scrub: .4 },
+      });
+      gsap.fromTo(".about__students img", { yPercent: -10 }, {
+        yPercent: 0, ease: "none",
+        scrollTrigger: { trigger: ".about__students", start: "top bottom", end: "bottom top", scrub: .6 },
+      });
+      all(".about__change li, .about__join p, .about__actions, .about__giving").forEach(part => {
+        gsap.from(part, {
+          y: 34, opacity: 0, duration: .9, ease: "power3.out", clearProps: "all",
+          scrollTrigger: replay(part, "top 86%"),
+        });
+      });
+    });
+    return () => media.revert();
+  }, []);
+
   return (
-    <div className="relative bg-gradient-to-b from-white via-gray-50 to-gray-100 min-h-screen py-16 px-6 sm:px-10 lg:px-20 overflow-hidden">
-      {/* ------------------ Background Effects ------------------ */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-indigo-100 via-purple-100 to-pink-100 opacity-30 animate-pulse -z-20"></div>
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-pink-200 rounded-full filter blur-3xl opacity-30 animate-bounce-slow -z-10"></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-yellow-200 rounded-full filter blur-3xl opacity-30 animate-bounce-slow -z-10"></div>
-
-      {/* ------------------ Heading ------------------ */}
-      <motion.div
-        className="text-center mb-16 relative z-10"
-        initial="hidden"
-        animate="visible"
-        variants={textVariant}
-      >
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-indigo-600 mb-4 drop-shadow-lg tracking-wide">
-          Why Choose{" "}
-          <span className="text-indigo-700 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-600 bg-clip-text text-transparent">
-            Samvith?
-          </span>
-        </h1>
-        <p className="text-gray-700 text-lg sm:text-xl leading-relaxed max-w-3xl mx-auto font-medium">
-          With a commitment to <span className="text-pink-600 font-semibold">excellence</span>,{" "}
-          <span className="text-purple-600 font-semibold">innovation</span>, and{" "}
-          <span className="text-indigo-600 font-semibold">values</span>, we work
-          to uplift communities and create opportunities that empower individuals
-          to grow, collaborate, and succeed.
-        </p>
-      </motion.div>
-
-      {/* ------------------ Mission Section ------------------ */}
-      <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-stretch">
-        {/* Mission Text */}
-        <motion.div
-          className="relative bg-white/90 p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col h-full backdrop-blur-sm border border-gray-100"
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          whileHover={{ scale: 1.02 }}
-        >
-          <h2 className="text-3xl font-bold text-indigo-700 mb-6 text-center md:text-left relative z-10">
-            Our Mission
-          </h2>
-
-          <motion.ul
-            className="list-disc list-inside space-y-4 text-gray-700 text-lg leading-relaxed flex-1 relative z-10"
-            initial="hidden"
-            animate="visible"
-          >
-            {[
-              {
-                title: "Empower Young Minds:",
-                desc: "Provide affordable, lifetime access to cutting-edge AI and skill-based learning through our U-Skill AI Card, available at just ₹499.",
-              },
-              {
-                title: "Bridge Education Gaps:",
-                desc: "Make quality training in English, regional languages, and technology accessible to underprivileged students so they can transform their dreams into skills and sustainable livelihoods.",
-              },
-              // {
-              //   title: "Champion Women Empowerment:",
-              //   desc: "Support women to upskill, gain digital literacy, and pursue entrepreneurial or income-generating activities.",
-              // },
-              // {
-              //   title: "Strengthen Agriculture Communities:",
-              //   desc: "Introduce farmers and rural youth to AI-driven tools and modern agricultural practices, improving productivity and resilience.",
-              // },
-              {
-                title: "Build Awareness:",
-                desc: "Run community awareness programs on education, skill development, and empowerment so that technology becomes an enabler, not a barrier.",
-              },
-            ].map((item, i) => (
-              <motion.li
-                key={i}
-                custom={i}
-                variants={textVariant}
-                className="leading-relaxed hover:translate-x-2 transition-transform duration-300"
-              >
-                <span className="font-semibold text-indigo-600">{item.title}</span>{" "}
-                {item.desc}
-              </motion.li>
-            ))}
-          </motion.ul>
-        </motion.div>
-
-        {/* Mission Image */}
-        <motion.div
-          className="relative bg-white/90 rounded-2xl shadow-xl hover:shadow-2xl overflow-hidden flex h-full backdrop-blur-sm border border-gray-100"
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          whileHover={{ scale: 1.02 }}
-        >
-          <div className="hidden md:block relative w-full h-full">
-            <motion.img
-              src={handshakeImage}
-              alt="Mission 1"
-              className="absolute inset-0 w-full h-full object-cover"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.6 }}
-            />
-            <motion.img
-              src={handshakeImage2}
-              alt="Mission 2"
-              className="absolute inset-0 w-full h-full object-cover opacity-0 hover:opacity-100 transition-opacity duration-700"
-            />
-          </div>
-          <div className="block md:hidden w-full">
-            <img src={handshakeImage} alt="Mission 1" className="w-full h-60 object-cover" />
-            <img src={handshakeImage2} alt="Mission 2" className="w-full h-60 object-cover" />
-          </div>
-        </motion.div>
-      </div>
-
-      {/* ------------------ Vision Section ------------------ */}
-      <div className="relative z-10 max-w-6xl mx-auto mt-20 grid grid-cols-1 md:grid-cols-2 gap-10 items-stretch">
-        {/* Vision Image */}
-        <motion.div
-          className="relative bg-white/90 rounded-2xl shadow-xl hover:shadow-2xl overflow-hidden flex h-full order-2 md:order-1 backdrop-blur-sm border border-gray-100"
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          whileHover={{ scale: 1.02 }}
-        >
-          <div className="hidden md:block relative w-full h-full">
-            <motion.img
-              src={handshakeImage}
-              alt="Vision 1"
-              className="absolute inset-0 w-full h-full object-cover"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.6 }}
-            />
-            <motion.img
-              src={handshakeImage2}
-              alt="Vision 2"
-              className="absolute inset-0 w-full h-full object-cover opacity-0 hover:opacity-100 transition-opacity duration-700"
-            />
-          </div>
-          <div className="block md:hidden w-full">
-            <img src={handshakeImage} alt="Vision 1" className="w-full h-60 object-cover" />
-            <img src={handshakeImage2} alt="Vision 2" className="w-full h-60 object-cover" />
-          </div>
-        </motion.div>
-
-        {/* Vision Text */}
-        <motion.div
-          className="relative bg-white/90 p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col h-full order-1 md:order-2 backdrop-blur-sm border border-gray-100"
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          whileHover={{ scale: 1.02 }}
-        >
-          <h2 className="text-3xl font-bold text-purple-700 mb-6 text-center md:text-left">
-            Our Vision
-          </h2>
-          <p className="text-gray-700 text-lg leading-relaxed mb-6">
-            To create a future where every individual—especially children,
-            women, and farmers—can access quality learning, technology, and
-            opportunities, regardless of their financial or social background.
+    <div ref={page} className="about">
+      <header className="about__hero">
+        <div className="about__intro">
+          <h1>Why Choose <em>Samvith?</em></h1>
+          <p>
+            With a commitment to <strong>excellence</strong>, <strong>innovation</strong>, and <strong>values</strong>,
+            we work to uplift communities and create opportunities that empower individuals
+            to grow, collaborate, and succeed.
           </p>
-          <h3 className="text-2xl font-semibold text-purple-600 mb-4">
-            Vision for Change
-          </h3>
-          <motion.ul
-            className="list-disc list-inside space-y-4 text-gray-700 text-lg leading-relaxed"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-          >
-            {[
-              "In today’s rapidly evolving world, education must go beyond textbooks and rote learning. While premier boards such as ICSE are progressively integrating Artificial Intelligence (AI), government schools still lag behind, especially in skill-based education.",
-              "Our vision is to bridge this gap by introducing AI-driven, skill-based learning modules in government schools. Leveraging AI tools for personalised learning, real-time assessment, and hands-on development, we can transform classrooms into innovation hubs.",
-              "When every child—regardless of their background—has access to modern, AI-enabled education, we unlock a generation of confident, future-ready citizens who can contribute meaningfully to society and the economy.",
-            ].map((point, i) => (
-              <motion.li
-                key={i}
-                custom={i}
-                variants={textVariant}
-                className="hover:translate-x-2 transition-transform duration-300"
-              >
-                {point}
-              </motion.li>
+        </div>
+        <div className="about__picture">
+          <i className="about__sun" aria-hidden="true" />
+          <img className="about__books" src={booksImage} width="960" height="1440" fetchPriority="high"
+            alt="A stack of notebooks and pencils being handed to smiling school children" />
+        </div>
+      </header>
+
+      <section className="about__mission" aria-labelledby="about-mission">
+        <h2 id="about-mission">Our Mission</h2>
+        <div className="about__aims">
+          <i className="about__vine" aria-hidden="true" />
+          <ul>
+            {mission.map(({ title, text }) => (
+              <li key={title} className="about__aim">
+                <svg className="about__leaf" viewBox="0 -80 144 84" aria-hidden="true">
+                  <path fill="#5c8416" d="M0 0C6 -42 62 -78 142 -66C96 -46 48 -26 0 0Z" />
+                  <path fill="#94b635" d="M0 0C48 -26 96 -46 142 -66C126 -14 62 18 0 0Z" />
+                </svg>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
             ))}
-          </motion.ul>
-        </motion.div>
-      </div>
+          </ul>
+        </div>
+      </section>
+
+      <section className="about__vision" aria-labelledby="about-vision">
+        <h2 id="about-vision">Our Vision</h2>
+        <p className="about__statement">
+          {VISION.split(" ").map((word, index) => <span key={index}>{word} </span>)}
+        </p>
+        <div className="about__students">
+          <img src={studentsImage} width="1800" height="914" loading="lazy"
+            alt="A large group of students gathered together in a hall" />
+        </div>
+        <div className="about__change">
+          <h2>Vision for <em>Change</em></h2>
+          <ul>{change.map(point => <li key={point}>{point}</li>)}</ul>
+        </div>
+      </section>
+
+      <section className="about__join" aria-labelledby="about-join">
+        <img className="about__giving" src={givingImage} width="800" height="1200" loading="lazy"
+          alt="A coin being dropped into a donation jar beside school books" />
+        <div>
+          <h2 id="about-join">Help us <em>get there</em></h2>
+          <p>Give your time and skills, or support a student’s education.</p>
+          <div className="about__actions">
+            <Link to="/Volunteer">Become a volunteer <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link to="/donate-now">Donate now</Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
-};
-
-export default AboutPage;
+}
